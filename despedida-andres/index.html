@@ -1,4 +1,10 @@
-<title>Operación Andrés · Algarve</title>
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Operación Andrés · Cádiz</title>
+<meta name="claude:search" content="Planificador interactivo de una despedida de soltero de 20 personas en la costa de Cádiz, con viaje en furgonetas de alquiler desde Totana. Se elige entre Tarifa, Cádiz y Conil y cambian el itinerario, el presupuesto por persona, los alojamientos para el grupo, las actividades, los restaurantes y los enlaces de reserva. Incluye lista compartida de asistentes, pagos y votación, y tareas del organizador. Estilo guía de viaje con franja de azulejo azul y ocre.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=Figtree:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap">
@@ -210,34 +216,73 @@ table.data td{padding:10px 8px;border-bottom:1px solid var(--line);vertical-alig
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;font-weight:600;font-size:.9rem;z-index:50;max-width:calc(100% - 32px)}
 footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:var(--ink-soft);font-size:.86rem;display:grid;gap:6px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
-</style>
 
+/* destinos y notas */
+.dest{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.dest button{text-align:left;border:2px solid var(--line);background:var(--surface);border-radius:12px;padding:14px 16px;cursor:pointer;display:grid;gap:2px;min-height:44px}
+.dest button b{font-family:var(--f-display);font-size:clamp(1.05rem,2.6vw,1.4rem)}
+.dest button small{color:var(--ink-soft);font-size:.82rem}
+.dest button[aria-selected="true"]{border-color:var(--ochre);background:var(--ochre-soft)}
+@media (max-width:520px){.dest{grid-template-columns:1fr}}
+.cmp-pp b{font-family:var(--f-display);font-size:2rem;display:block;line-height:1}
+.cmp-pp small{color:var(--ink-soft);font-size:.82rem}
+.cons{list-style:none;padding:0!important;margin:0;display:grid;gap:5px;font-size:.93rem}
+.cons li{padding-left:24px;position:relative;color:var(--ink-soft)}
+.cons li::before{content:"";position:absolute;left:3px;top:.7em;width:11px;height:2.5px;background:var(--bad);border-radius:2px}
+.nota{font-size:.88rem;background:var(--warn-soft);color:var(--ink);border-radius:8px;padding:8px 10px}
+.nota::before{content:"Nota: ";font-weight:700;color:var(--warn)}
+span.nota{display:inline-block;margin-top:6px}
+.nota-c{color:var(--warn)}
+.is-est{color:var(--warn)!important}
+.pill.est{background:var(--warn-soft);color:var(--warn)}
+.trip{font-size:.9rem;background:var(--cobalt-soft);border-radius:8px;padding:6px 10px}
+tr.hl td{background:var(--ochre-soft)}
+.drv{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
+.drv input{accent-color:var(--good);width:16px;height:16px}
+</style>
+</head>
+<body>
 <nav class="nav" aria-label="Secciones"><div class="in">
-  <a href="#plan">Plan</a><a href="#presupuesto">Presupuesto</a><a href="#alojamiento">Alojamiento</a><a href="#viaje">Cómo llegar</a><a href="#comer">Comer y salir</a><a href="#reservas">Dónde reservar</a><a href="#lista">Lista y pagos</a><a href="#organizacion">Organización</a><a href="#sorpresas">Sorpresas</a><a href="#practico">Práctico</a>
+  <a href="#destinos">Destinos</a><a href="#plan">Plan</a><a href="#presupuesto">Presupuesto</a><a href="#furgonetas">Furgonetas</a><a href="#alojamiento">Alojamiento</a><a href="#actividades">Actividades</a><a href="#comer">Comer y salir</a><a href="#reservas">Dónde reservar</a><a href="#lista">Lista y votación</a><a href="#organizacion">Organización</a><a href="#sorpresas">Sorpresas</a><a href="#practico">Práctico</a>
 </div></nav>
 
 <div class="wrap">
   <header class="hero">
-    <p class="eyebrow">Despedida de soltero · Algarve, Portugal</p>
+    <p class="eyebrow">Despedida de soltero · Costa de Cádiz</p>
     <h1>Operación <span>Andrés</span></h1>
-    <p class="lede">Cuatro días en el sur de Portugal con los de siempre: salimos juntos desde Totana en autocar, villa con piscina para 20, catamarán por las cuevas de Benagil, una tarde de aventura, cena de gala y las noches de Albufeira. Todo calculado para que salga entre 800 € y 1.500 € por persona, con todo incluido.</p>
+    <p class="lede">Del jueves 19 al domingo 22 de agosto de 2027. Salimos los 20 juntos desde Totana en tres furgonetas de alquiler y dormimos todos bajo el mismo techo. Tres destinos posibles: elige uno y toda la carta cambia (plan, presupuesto, alojamiento, actividades y reservas).</p>
+    <div class="dest" role="tablist" aria-label="Destino">
+      <button role="tab" id="d-tarifa" data-d="tarifa" aria-selected="false"><b>Tarifa</b><small>Viento, kitesurf y ballenas</small></button>
+      <button role="tab" id="d-cadiz" data-d="cadiz" aria-selected="false"><b>Cádiz</b><small>Ciudad, bahía y El Puerto</small></button>
+      <button role="tab" id="d-conil" data-d="conil" aria-selected="true"><b>Conil</b><small>Calas, surf y noche</small></button>
+    </div>
     <div class="facts">
-      <div class="fact"><b>Jue 19 – Dom 22 ago 2027</b><small>3 noches · salida el jueves a las 06:00</small></div>
+      <div class="fact"><b>Jue 19 – Dom 22 ago 2027</b><small>3 noches · salida el jueves a las 07:00</small></div>
       <div class="fact"><b id="f-pax">20 personas</b><small>Andrés invitado por el grupo</small></div>
-      <div class="fact"><b>Totana → Albufeira</b><small>≈700 km en autocar con conductor</small></div>
-      <div class="fact"><b id="f-pp">~1.250 €</b><small>por persona, plan equilibrado</small></div>
+      <div class="fact"><b id="f-km">—</b><small id="f-route">desde Totana</small></div>
+      <div class="fact"><b id="f-pp">—</b><small>por persona, plan equilibrado</small></div>
       <div class="fact"><b id="f-count">—</b><small>días para salir</small></div>
     </div>
-    <div class="secret" role="note"><b>Alto secreto.</b> <span>Esta carta es para los 19 que organizan. No compartas el enlace con Andrés ni lo dejes abierto en el móvil cerca de él.</span></div>
+    <div class="secret" role="note"><b>Alto secreto.</b> <span>Esta carta es para los 19 que organizan. No compartas el enlace con Andrés.</span></div>
   </header>
   <div class="tile" aria-hidden="true"></div>
+
+  <!-- DESTINOS -->
+  <section id="destinos">
+    <div class="sec-head">
+      <p class="eyebrow">Comparativa</p>
+      <h2>Tres destinos, un fin de semana</h2>
+      <p class="muted">Precio por persona con el plan que tengas elegido en el presupuesto, todo incluido (furgonetas, gasóleo, casa para los 20, actividades, comidas, salidas, kit y seguro). Mi recomendación es Conil: hay fincas para los 20 a 10–20 minutos, no hay peajes ni zona de bajas emisiones, y tiene playa, surf, barco y noche en el mismo sitio.</p>
+    </div>
+    <div class="grid3" id="compare"></div>
+  </section>
 
   <!-- PLAN -->
   <section id="plan">
     <div class="sec-head">
-      <p class="eyebrow">Itinerario</p>
+      <p class="eyebrow" id="plan-eyebrow">Itinerario</p>
       <h2>El plan, día a día</h2>
-      <p class="muted">Fin de semana del jueves 19 al domingo 22 de agosto de 2027. No hay festivos nacionales ni en España ni en Portugal, pero el viernes 20 es el Dia do Município, fiesta local de Albufeira: puede haber servicios municipales cerrados y más gente, y por la noche hay espectáculo de luces gratis en el ayuntamiento. Horas en hora local de Portugal, una hora menos que en España, salvo donde se indica. Lo marcado como <span class="tag book">reservar</span> se contrata con antelación; lo marcado como <span class="tag star">momento clave</span> es para Andrés.</p>
+      <p class="muted">Lo marcado como <span class="tag book">reservar</span> se contrata con antelación; lo marcado como <span class="tag star">momento clave</span> es para Andrés. Cada noche, tres conductores de guardia que no beben llevan las furgonetas.</p>
     </div>
     <div class="days" role="tablist" aria-label="Días">
       <button class="daybtn" role="tab" id="t-0" aria-selected="true" aria-controls="d-0">Jueves 19</button>
@@ -245,76 +290,27 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
       <button class="daybtn" role="tab" id="t-2" aria-selected="false" aria-controls="d-2">Sábado 21</button>
       <button class="daybtn" role="tab" id="t-3" aria-selected="false" aria-controls="d-3">Domingo 22</button>
     </div>
-
-    <div class="day" id="d-0" role="tabpanel" aria-labelledby="t-0">
-      <ol class="timeline">
-        <li><time>06:00</time><div><h3>Salida desde Totana <span class="tag book">reservar</span></h3><p>Hora española. Autocar con conductor para todo el fin de semana; las maletas van en la bodega, sin límite de peso. Nevera con agua y cervezas a bordo.</p></div></li>
-        <li><time>08:45</time><div><h3>Desayuno en ruta</h3><p>Parada de 45 minutos por la zona de Baza o Guadix (A-92N). Es también el descanso obligatorio del conductor.</p></div></li>
-        <li><time>12:30</time><div><h3>Comida rápida pasado Sevilla</h3><p>Segunda parada larga. Desde aquí, A-49 hasta Huelva y puente del Guadiana.</p></div></li>
-        <li><time>14:45</time><div><h3>Llegada a la villa</h3><p>Ya en hora portuguesa: al cruzar la frontera, atrasad el reloj una hora. Unas 8 h y media de viaje en total.</p></div></li>
-        <li><time>15:00</time><div><h3>Check-in y sorteo de habitaciones</h3><p>Sorteo con papelitos para que nadie se queje. Andrés y el padrino eligen primero.</p></div></li>
-        <li><time>15:30</time><div><h3>Entrega del kit <span class="tag star">momento clave</span></h3><p>Camisetas personalizadas con foto de Andrés de pequeño, gafas, y su disfraz oficial, que lleva puesto hasta la cena.</p></div></li>
-        <li><time>16:30</time><div><h3>Piscina y llegada de la compra</h3><p>Pedido online en <a href="https://www.apolonia.com/" target="_blank" rel="noopener">Apolónia</a>, supermercado con tienda en Galé que reparte todos los días de 9 a 19 h (pedido mínimo 75 €, envío gratis desde 125 €; comprobad el código postal de la villa). Pedirlo desde España la semana anterior.</p></div></li>
-        <li><time>20:30</time><div><h3>Barbacoa de bienvenida en la villa</h3><p>La hacemos nosotros con lo de la compra. Si preferís que cocine otro: chef privado como <a href="https://www.takeachef.com/en-pt/chef/basil-algarve" target="_blank" rel="noopener">Basil Algarve</a>, 92 € por persona (no incluido en el presupuesto).</p></div></li>
-        <li><time>23:30</time><div><h3>Primera noche: casco antiguo de Albufeira</h3><p>Bolt o taxi (10–15 min). Plaza de los Pescadores para empezar, después The Strip (Avenida Sá Carneiro). Volver antes de las 4: mañana hay barco.</p></div></li>
-      </ol>
-      <aside class="aside"><h3>Para que salga bien</h3><ul><li>Pedir el súper el domingo anterior.</li><li>El padrino lleva las camisetas en su maleta y las reparte al llegar.</li><li>El tesorero lleva la tarjeta del bote para el chef y el súper.</li><li>Lista de pasajeros con DNI para el conductor.</li></ul></aside>
-    </div>
-
-    <div class="day" id="d-1" role="tabpanel" aria-labelledby="t-1" hidden>
-      <ol class="timeline">
-        <li><time>09:30</time><div><h3>Desayuno en la villa</h3><p>Ibuprofeno, café y tostadas. Bañador puesto.</p></div></li>
-        <li><time>10:30</time><div><h3>Recogida para ir a la Marina de Albufeira</h3><p>El barco para despedidas incluye el traslado de ida y vuelta; si no, nos lleva el autocar.</p></div></li>
-        <li><time>11–14h</time><div><h3>Barco privado: cuevas de Benagil <span class="tag book">reservar</span> <span class="tag star">momento clave</span></h3><p>Barco solo para el grupo con patrón, música, barra libre, paddle surf y paradas para nadar. En el plan épico, 5 horas con barbacoa. Salidas a las 11:00, 14:00 o 17:00: confirmad por escrito que el barco es solo para el grupo. Desde agosto de 2024 los barcos entran en la cueva de Benagil, pero está prohibido desembarcar en su playa o llegar a nado.</p></div></li>
-        <li><time>14:30</time><div><h3>Comida ligera, siesta y piscina</h3><p>Imprescindible. El sábado es largo.</p></div></li>
-        <li><time>19:30</time><div><h3>Cena de pescado <span class="tag book">reservar</span></h3><p><a href="https://restaurantesueste.com" target="_blank" rel="noopener">Sueste</a> en Ferragudo (abre todos los días de 12 a 22 h, por eso se cena pronto) o <a href="https://restaurante-ruina.com/reservation.php" target="_blank" rel="noopener">A Ruína</a> en la playa de Albufeira (en verano solo reserva hasta las 19:30). Sardinas, pulpo, arroz de marisco y vinho verde.</p></div></li>
-        <li><time>23:00</time><div><h3>Fiesta del Dia do Município</h3><p>El 20 de agosto es la fiesta local de Albufeira: en años anteriores, conciertos y fuegos artificiales a las 23:00 en el centro (programa de 2027 aún sin publicar). Después, bares de The Strip y Oura y reto del día para Andrés.</p></div></li>
-      </ol>
-      <aside class="aside"><h3>En el barco</h3><ul><li>Protector solar 50 y gorra: el reflejo del agua quema.</li><li>Biodramina para quien se maree.</li><li>Funda estanca para el móvil.</li><li>Las cuevas solo se visitan con mar en calma; el patrón decide.</li></ul></aside>
-    </div>
-
-    <div class="day" id="d-2" role="tabpanel" aria-labelledby="t-2" hidden>
-      <ol class="timeline">
-        <li><time>10:30</time><div><h3>Actividad de aventura <span class="tag book">reservar</span></h3><p>La que gane la votación del grupo: buggies o quads por el interior, motos de agua, paintball, clase de surf en la costa oeste o golf para los tranquilos.</p></div></li>
-        <li><time>14:00</time><div><h3>Comida rápida y vuelta a la villa</h3><p>Bifanas y cerveza en cualquier tasca de camino.</p></div></li>
-        <li><time>15:30</time><div><h3>Pool party con DJ y fotógrafo <span class="tag star">momento clave</span></h3><p>Juegos y retos para Andrés, el vídeo sorpresa de la novia y la familia, y fotos de grupo que valgan para la boda.</p></div></li>
-        <li><time>20:30</time><div><h3>Dress code: camisa blanca</h3><p>Todos de blanco. Andrés de otro color para que se le vea en todas las fotos.</p></div></li>
-        <li><time>21:30</time><div><h3>Cena de gala con sala privada <span class="tag book">reservar</span> <span class="tag star">momento clave</span></h3><p>Rodízio con vino para el grupo en Albufeira o, en el plan épico, <a href="https://www.nit.pt/comida/restaurantes/o-bar-restaurante-em-vilamoura-que-conquistou-ronaldo-e-georgina-ja-tem-data-de-reabertura" target="_blank" rel="noopener">MöTAO</a> en la Marina de Vilamoura. Discursos de dos minutos (máximo), trivial de Andrés y entrega del trofeo.</p></div></li>
-        <li><time>00:30</time><div><h3>Discoteca con mesa reservada <span class="tag book">reservar</span></h3><p>Mesa VIP con botellas en <a href="https://www.libertosclub.com" target="_blank" rel="noopener">Libertos</a> (reserva en su web) o en <a href="https://xceed.me/ca/albufeira/club/kiss-disco-club" target="_blank" rel="noopener">Kiss</a>, los dos junto a The Strip. A la vuelta, taxi: el conductor del autocar tiene que descansar antes del viaje del domingo.</p></div></li>
-      </ol>
-      <aside class="aside"><h3>El padrino coordina</h3><ul><li>Pasar el vídeo sorpresa a la tablet o al altavoz antes.</li><li>Dejar al conductor libre después de la cena: el domingo conduce 8 horas.</li><li>Recoger el trofeo y la carta colectiva.</li></ul></aside>
-    </div>
-
-    <div class="day" id="d-3" role="tabpanel" aria-labelledby="t-3" hidden>
-      <ol class="timeline">
-        <li><time>09:30</time><div><h3>Recoger y check-out</h3><p>Revisión de la villa en grupo para recuperar la fianza. Maletas al autocar.</p></div></li>
-        <li><time>10:15</time><div><h3>Playa de Falésia</h3><p>Acantilados rojos y último baño en el Atlántico, de camino a Guia.</p></div></li>
-        <li><time>12:00</time><div><h3>Pollo piri-piri en <a href="https://restauranteramires.com" target="_blank" rel="noopener">Ramires</a>, Guia <span class="tag star">sin reserva</span></h3><p>En julio y agosto no aceptan reservas: hay que estar en la puerta a las 12:00, cuando abren. Admiten grupos de hasta 80. Unos 15–20 € por persona.</p></div></li>
-        <li><time>13:30</time><div><h3>Salida hacia Totana</h3><p>Hora portuguesa. Dos paradas en ruta. Película y siesta a bordo.</p></div></li>
-        <li><time>23:30</time><div><h3>Llegada a Totana</h3><p>Hora española, aproximada. El padrino sube el álbum compartido con las fotos del fotógrafo.</p></div></li>
-      </ol>
-      <aside class="aside"><h3>Antes de irse</h3><ul><li>Basura separada y lavavajillas puesto (cláusula habitual de fianza).</li><li>El lunes, quien pueda, que no madrugue.</li><li>Foto de cada habitación al salir.</li><li>Cuadrar el bote y devolver lo que sobre.</li></ul></aside>
-    </div>
+    <div id="days"></div>
   </section>
 
   <!-- PRESUPUESTO -->
   <section id="presupuesto">
     <div class="sec-head">
       <p class="eyebrow">Plan económico</p>
-      <h2>Presupuesto interactivo</h2>
-      <p class="muted">Elige un plan de partida y ajusta cada partida. Las cifras son estimaciones de precios de agosto con reserva anticipada; actualízalas cuando tengáis presupuestos reales. Por defecto, la parte de Andrés la pagamos entre los demás.</p>
+      <h2 id="budget-title">Presupuesto interactivo</h2>
+      <p class="muted">Elige un plan de partida y ajusta cada partida. Cada línea dice si el precio está publicado o si es una estimación. La parte de Andrés la pagamos entre los demás. No hay tasa turística en Andalucía.</p>
     </div>
     <div class="calc">
       <div class="panel">
         <div class="controls">
           <div class="presets" role="group" aria-label="Plan de partida">
-            <button class="preset" data-level="0" aria-pressed="false"><b>Ajustado</b><small>Lo esencial, sin renunciar al barco</small></button>
+            <button class="preset" data-level="0" aria-pressed="false"><b>Ajustado</b><small>Lo esencial</small></button>
             <button class="preset" data-level="1" aria-pressed="true"><b>Equilibrado</b><small>El plan recomendado</small></button>
-            <button class="preset" data-level="2" aria-pressed="false"><b>Épico</b><small>Al límite de 1.500 €</small></button>
+            <button class="preset" data-level="2" aria-pressed="false"><b>Épico</b><small>Más caro y más cómodo</small></button>
           </div>
           <div class="row2">
-            <label class="f" for="pax">Personas en total: <span class="num" id="pax-v">20</span><input type="range" id="pax" min="10" max="26" value="20"></label>
-                        <label class="f" for="cont">Fondo de imprevistos: <span class="num" id="cont-v">5 %</span><input type="range" id="cont" min="0" max="12" value="5"></label>
+            <label class="f" for="pax">Personas en total: <span class="num" id="pax-v">20</span><input type="range" id="pax" min="12" max="27" value="20"></label>
+            <label class="f" for="cont">Fondo de imprevistos: <span class="num" id="cont-v">5 %</span><input type="range" id="cont" min="0" max="12" value="5"></label>
           </div>
           <label class="switch" for="invite"><input type="checkbox" id="invite" checked> Invitamos a Andrés (su parte se reparte entre los demás)</label>
         </div>
@@ -325,7 +321,6 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
           </table>
         </div>
       </div>
-
       <div class="result">
         <div class="panel" style="display:grid;gap:14px">
           <p class="eyebrow">Cada uno paga</p>
@@ -347,63 +342,66 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
             <div><span>Pagan</span><b class="num" id="r-payers">—</b></div>
           </div>
           <div class="pays" id="r-pays"></div>
-          <p class="muted" style="font-size:.84rem">La fianza de la villa (1.000–2.000 €) no está incluida: se adelanta del bote y se devuelve tras la salida.</p>
+          <p class="muted" style="font-size:.84rem">Las fianzas de la casa y de las furgonetas no están incluidas: se adelantan con tarjeta y se devuelven.</p>
         </div>
       </div>
     </div>
   </section>
 
+  <!-- FURGONETAS -->
+  <section id="furgonetas">
+    <div class="sec-head">
+      <p class="eyebrow">Totana → costa de Cádiz</p>
+      <h2>Tres furgonetas de 9 plazas</h2>
+      <p class="muted">Para 20 personas hacen falta tres furgonetas (27 plazas): 7, 7 y 6 por furgoneta deja asientos libres para maletas. Se conducen con el carné B, y cada una lleva dos conductores que se turnan en el viaje.</p>
+    </div>
+    <div class="grid3">
+      <div class="card pick"><span class="badge">Alquiler en Totana</span><h3>Demetrio y Javi Rent A Car</h3><p class="muted">Polígono Industrial El Saladar, Calle la Higuera, Totana. Alquila furgonetas de 9 plazas sin conductor. Lunes a viernes de 8:00 a 14:00 y de 16:00 a 20:00; sábados de 10:00 a 13:00.</p><p>Teléfono y WhatsApp: <b class="num">628 061 581</b><br>Email: <b>info@demetrioyjavirentacar.com</b></p><p class="nota">Precio no publicado: hay que pedir presupuesto. La carta usa una estimación de 1.300–1.900 € por las 3 furgonetas, sacada de precios de alquiler en Murcia en temporada alta.</p><p><a href="https://demetrioyjavirentacar.com/alquiler/furgonetas/furgonetas-9-plazas/furgoneta-9-plazas/" target="_blank" rel="noopener">Ficha y formulario de la furgoneta de 9 plazas ↗</a></p></div>
+      <div class="card"><h3>Qué preguntar a Demetrio</h3><ul><li>Que tengan 3 furgonetas de 9 plazas libres del jueves 19 al domingo 22 de agosto de 2027.</li><li>Kilómetros ilimitados: cada furgoneta hará unos 1.200–1.300 km.</li><li>La oficina cierra los domingos: recogerlas el miércoles 18 por la tarde y devolverlas el lunes 23, o preguntar por su servicio de recogida de 24 horas.</li><li>Importe de la fianza (con tarjeta de crédito) y franquicia del seguro.</li><li>Edad mínima y conductores adicionales (al menos dos por furgoneta).</li><li>Si hay versión larga, con más maletero.</li></ul></div>
+      <div class="card"><h3>En la carretera</h3><ul><li>Parar cada 2 horas o 200 km, 20–30 minutos (<a href="https://www.dgt.es/comunicacion/noticias/cansancio-estas-son-las-senales-de-alarma" target="_blank" rel="noopener">DGT</a>).</li><li>Alcohol: 0,25 mg/l en aire, y 0,15 mg/l con menos de 2 años de carné (<a href="https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514" target="_blank" rel="noopener">BOE</a>). Mejor: los conductores, nada.</li><li>Repostar en Murcia: el gasóleo estaba a 1,615 €/L en diciembre de 2026.</li><li>El domingo de vuelta, conductores descansados y sin alcohol.</li></ul></div>
+    </div>
+    <div class="scroll panel" style="padding:6px 10px;margin-top:16px">
+      <table class="data">
+        <thead><tr><th>Destino</th><th>Distancia</th><th>Tiempo sin paradas</th><th>Ruta</th><th>Peajes</th></tr></thead>
+        <tbody id="routes"></tbody>
+      </table>
+    </div>
+    <p class="muted" style="font-size:.85rem;margin-top:8px">Distancias calculadas con OSRM y contrastadas con Rome2Rio y distanciaentre.org. Con paradas, suma 45–60 minutos.</p>
+  </section>
+
   <!-- ALOJAMIENTO -->
   <section id="alojamiento">
     <div class="sec-head">
-      <p class="eyebrow">Alojamiento · 3 noches</p>
-      <h2>Una villa para los 20</h2>
-      <p class="muted">Dormir juntos es la mitad de la despedida. En <a href="#reservas">Dónde reservar</a> están las villas concretas que he encontrado con precio para esas fechas. Si no hay una para 20, dos villas contiguas funcionan igual de bien.</p>
+      <p class="eyebrow" id="aloj-eyebrow">Alojamiento · 3 noches</p>
+      <h2>Una casa para los 20</h2>
+      <p class="muted" id="aloj-intro"></p>
     </div>
-    <div class="grid3">
-      <div class="card pick"><span class="badge">Recomendado</span><h3>Albufeira y alrededores</h3><p class="muted">Galé, Guia, Olhos de Água o Porches (la villa para grupos que mejor encaja está ahí, a unos 20 km de Albufeira y muy cerca de Benagil).</p><ul><li>Villa para 20 con piscina: unos 4.500–8.000 € las 3 noches del 19–22 de agosto de 2027 en Airbnb</li><li>Fiesta, playa y barco a mano</li><li>Supermercados grandes cerca</li></ul></div>
-      <div class="card"><h3>Lagos</h3><p class="muted">El pueblo más bonito y con más ambiente joven, pero añade 45 minutos más de autocar en cada sentido.</p><ul><li>Ponta da Piedade en kayak o barco</li><li>Viaje desde Totana más largo</li><li>Villas grandes más escasas</li></ul></div>
-      <div class="card"><h3>Vilamoura</h3><p class="muted">Marina, beach clubs y golf. Más caro y algo más tranquilo.</p><ul><li>Ideal para el plan épico</li><li>Restaurantes con sala privada</li><li>Menos ambiente de calle</li></ul></div>
-    </div>
+    <div class="grid3" id="aloj"></div>
     <div class="card" style="margin-top:16px">
-      <h3>Antes de pagar la reserva, comprobad</h3>
+      <h3>Antes de pagar la reserva, preguntad por escrito</h3>
       <ul class="checks">
-        <li>Que acepten <b>despedidas y grupos de 20</b>. Decidlo siempre por escrito: si se oculta, pueden echaros y quedarse la fianza.</li>
-        <li>Número de licencia de Alojamento Local (AL) en el anuncio, comprobable en el <a href="https://rnt.turismodeportugal.pt/RNT/_default.aspx" target="_blank" rel="noopener">registro de Turismo de Portugal</a>. Sin licencia, no.</li>
-        <li>Camas reales para todos (no sofás cama) y al menos 5 baños.</li>
-        <li>Normas de ruido: en Portugal suele haber silencio en el exterior a partir de las 23:00. Pool party de día, no de noche.</li>
-        <li>Que admitan <b>3 noches</b>: muchas agencias exigen 5 o 7 noches en agosto. En Airbnb hay casas que ya muestran precio para el 19–22 de agosto de 2027.</li>
-        <li>Que la capacidad sea de verdad 20: Airbnb muestra "16+" y aparecer en la búsqueda no lo garantiza. Mirad la descripción: varias admiten 16, 18 o 19 como máximo.</li>
-        <li>Que no ponga "No parties or events": varias villas lo prohíben.</li>
-        <li>Cancelación flexible y pago en dos plazos.</li>
-        <li>Barbacoa, hielo y aparcamiento para el autocar.</li>
-        <li>Importe de la fianza y cuándo se devuelve.</li>
+        <li>Que la casa admite de verdad a 20 personas. Airbnb muestra "16+" y la capacidad real está en la descripción.</li>
+        <li>Que aceptan una despedida de soltero de 20 hombres. Casi todas ponen "no se permiten fiestas": hay que decirlo, y muchas vetan a grupos jóvenes.</li>
+        <li>Que admiten solo 3 noches en agosto: algunas piden 4 noches o una semana.</li>
+        <li>Precio final con limpieza y fianza, y aparcamiento para 3 furgonetas.</li>
+        <li>Número de licencia (VFT, VTAR o CR) en el anuncio.</li>
+        <li>Horario de silencio: varias marcan descanso a partir de las 23:00 o 02:00.</li>
       </ul>
     </div>
   </section>
 
-  <!-- VIAJE -->
-  <section id="viaje">
+  <!-- ACTIVIDADES -->
+  <section id="actividades">
     <div class="sec-head">
-      <p class="eyebrow">Totana → Algarve · ≈700 km</p>
-      <h2>Cómo llegar desde Totana</h2>
-      <p class="muted">Ni Alicante ni Corvera tienen vuelo directo a Faro, y tampoco hay autobús de línea directo (con ALSA, transbordo en Sevilla y casi 13 horas). Por carretera son <a href="https://www.rome2rio.com/s/Totana/Albufeira" target="_blank" rel="noopener">unos 700 km y 7 h en coche</a>: A-7 hasta Puerto Lumbreras, A-92N y A-92 por Guadix y Granada hasta Sevilla, A-49 hasta la frontera y A22 hasta Albufeira. En autocar, con las paradas obligatorias, contad con 8 h y media–9 h y media.</p>
+      <p class="eyebrow">Qué hacer</p>
+      <h2 id="act-title">Actividades</h2>
+      <p class="muted">Precios publicados en 2026 salvo que se indique. La actividad del sábado se decide por votación en la lista.</p>
     </div>
     <div class="scroll panel" style="padding:6px 10px">
       <table class="data">
-        <thead><tr><th>Opción</th><th>Coste del grupo</th><th>€ / pagador</th><th>A favor</th><th>En contra</th></tr></thead>
-        <tbody>
-          <tr><td><b>Autocar con conductor 4 días</b><br><span class="pill voy">Recomendada</span></td><td class="num">3.000–5.000 €</td><td class="num">160–265 €</td><td>Viajamos juntos y nadie conduce. Sirve también para el barco, la actividad y la cena.</td><td>Hay que pedir presupuesto pronto: en agosto los autocares escasean.</td></tr>
-          <tr><td><b>3 furgonetas de 9 plazas</b></td><td class="num">2.300–2.900 €</td><td class="num">120–155 €</td><td>Se conducen con carné B. Más baratas si se alquilan en Alicante.</td><td>6 conductores que no beban la víspera. Poco sitio para maletas. Hay que pagar el paso a Portugal.</td></tr>
-          <tr><td><b>5 coches particulares</b></td><td class="num">≈900 € de gasóleo</td><td class="num">45–50 €</td><td>Lo más barato.</td><td>5 conductores, 14 horas al volante y coches propios.</td></tr>
-          <tr><td><b>Avión</b></td><td class="num">—</td><td class="num">más de 300 €</td><td>—</td><td>Sin vuelo directo a Faro desde Alicante ni desde Corvera.</td></tr>
-        </tbody>
+        <thead><tr><th>Actividad</th><th>Dónde y quién</th><th>Precio</th><th>Nota</th></tr></thead>
+        <tbody id="acts"></tbody>
       </table>
-    </div>
-    <div class="grid3" style="margin-top:16px">
-      <div class="card"><h3>De dónde sale el precio del autocar</h3><p class="muted">La única tarifa pública que he encontrado es la de un contrato de la Universidad de Granada (2024): 490 € por día con 300 km incluidos, 1,14 € por km extra y 114 € de dieta del conductor por noche. Para este viaje salen unos 3.000 € (el día de vuelta se factura a 414 €; un 2º conductor son 95 € más por día). En agosto y con empresa privada será más: el plan equilibrado presupuesta 4.500 € hasta tener presupuestos reales. <a href="https://scgp.ugr.es/pages/circulares/2024/circular1aclaracionessobreelcontratodeautobusesconconductorugr/!" target="_blank" rel="noopener">Ver tarifa</a></p></div>
-      <div class="card"><h3>El conductor descansa</h3><p class="muted">Por <a href="https://transport.ec.europa.eu/transport-modes/road/social-provisions/driving-time-and-rest-periods_en" target="_blank" rel="noopener">ley europea</a>: máximo 9 h de conducción al día (10 h dos veces por semana), 45 min de pausa cada 4 h y media y 11 h de descanso diario. Un conductor puede hacer el viaje en un día; por eso el autocar se usa de día y las vueltas de madrugada se hacen en taxi.</p></div>
-      <div class="card"><h3>Peajes y gasóleo</h3><p class="muted">La <a href="https://postal.pt/algarve/infraestruturas-de-portugal-garante-que-a22-esta-isenta-de-portagens-desde-janeiro" target="_blank" rel="noopener">A22 no tiene peaje desde enero de 2025</a> y las autovías españolas de la ruta tampoco. El gasóleo cuesta unos 1,91 € el litro en España (octubre de 2026) y en torno a 2,00–2,07 € en Portugal (septiembre de 2026): repostad antes de cruzar.</p></div>
     </div>
   </section>
 
@@ -411,44 +409,27 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
   <section id="comer">
     <div class="sec-head">
       <p class="eyebrow">Mesa y noche</p>
-      <h2>Dónde comer y salir</h2>
-      <p class="muted">Para 20 personas hay que reservar siempre y pedir menú cerrado: sale más barato y el servicio es más rápido. Confirmad horarios y que siguen abiertos al reservar.</p>
+      <h2 id="food-title">Dónde comer y salir</h2>
+      <p class="muted">Para 20 personas hay que reservar y pedir menú cerrado. Ningún restaurante ni discoteca publica precios de mesa VIP.</p>
     </div>
-    <div class="scroll panel" style="padding:6px 10px">
-      <table class="data">
-        <thead><tr><th>Cuándo</th><th>Dónde</th><th>Qué</th><th>€ / persona</th></tr></thead>
-        <tbody>
-          <tr><td>Jue noche</td><td>En la villa</td><td>Barbacoa nuestra (en la compra). Chef privado opcional: 92 €</td><td class="num">incl.</td></tr>
-          <tr><td>Vie mediodía</td><td>En el barco</td><td>Barra libre a bordo; barbacoa en el plan épico</td><td class="num">incl.</td></tr>
-          <tr><td>Vie noche</td><td><a href="https://restaurantesueste.com" target="_blank" rel="noopener">Sueste</a> (Ferragudo) o <a href="https://restaurante-ruina.com" target="_blank" rel="noopener">A Ruína</a> (Albufeira, cierra los lunes)</td><td>Pescado a la brasa, pulpo, arroz de marisco. Precio por confirmar</td><td class="num">35–55</td></tr>
-          <tr><td>Sáb mediodía</td><td>Tasca de camino</td><td>Bifanas, prego, cerveza</td><td class="num">10–15</td></tr>
-          <tr><td>Sáb noche</td><td><a href="https://labodega.dineup.pt/index.html" target="_blank" rel="noopener">La Bodega</a> (rodízio, precio a confirmar), <a href="https://www.funktionevents.co.uk/stag-do/portugal/albufeira/brazilian-rodizio-meal" target="_blank" rel="noopener">rodízio con vino</a> (57 £) o MöTAO (más de 50 €)</td><td>Cena de gala con discursos</td><td class="num">25–80</td></tr>
-          <tr><td>Dom mediodía</td><td><a href="https://restauranteramires.com" target="_blank" rel="noopener">Ramires</a> (Guia). Sin reservas en agosto</td><td>Frango piri-piri, la comida típica de la zona</td><td class="num">15–20</td></tr>
-        </tbody>
-      </table>
-    </div>
-    <div class="grid3" style="margin-top:16px">
-      <div class="card"><h3>Para salir</h3><ul><li><b>The Strip</b> (Av. Sá Carneiro, Albufeira): bares y discotecas hasta tarde.</li><li><b>Casco antiguo de Albufeira</b>: más ambiente para empezar.</li><li><b>Libertos</b> y <b>Kiss</b>: abiertos en 2026 con mesas VIP. Bliss (Vilamoura) cambia de local en 2027 y aún no se sabe dónde.</li></ul></div>
-      <div class="card"><h3>Ojo en Albufeira</h3><p class="muted">Desde junio de 2025, el <a href="https://observador.pt/2025/06/24/codigo-de-comportamentos-de-albufeira-entra-esta-terca-feira-em-vigor/" target="_blank" rel="noopener">Código de Comportamentos</a> multa con 300–1.500 € beber alcohol en la calle, ir en bañador fuera de la playa u orinar en la vía pública, y con 500–1.800 € el desnudo. La policía ya multa. El disfraz de Andrés, sin desnudos.</p></div>
-      <div class="card"><h3>Qué pedir</h3><ul><li>Cataplana de marisco</li><li>Sardinhas assadas</li><li>Polvo à lagareiro</li><li>Medronho para el chupito final</li></ul></div>
-    </div>
+    <div class="grid3" id="food"></div>
   </section>
 
   <!-- RESERVAS -->
   <section id="reservas">
     <div class="sec-head">
-      <p class="eyebrow">Enlaces comprobados el 6 de octubre de 2026</p>
+      <p class="eyebrow">Enlaces comprobados</p>
       <h2>Dónde reservar</h2>
-      <p class="muted">Todos los enlaces se han abierto y comprobado. Casi ningún proveedor publica todavía tarifas de agosto de 2027: los precios son los publicados en 2026 salvo que se indique, y habrá que reconfirmarlos al reservar. Solo las villas de Airbnb muestran ya precio y disponibilidad para el 5–8 de agosto de 2027.</p>
+      <p class="muted">Enlaces del destino elegido y los comunes a los tres. Casi nadie publica todavía precios de agosto de 2027: los precios son los publicados en 2026 salvo que se indique. Lo que no tiene precio confirmado lleva su nota.</p>
     </div>
     <div class="days" id="rfilter" role="group" aria-label="Filtrar por categoría"></div>
     <div class="scroll panel" style="padding:6px 10px">
       <table class="data">
-        <thead><tr><th>Qué</th><th>Proveedor</th><th>Precio comprobado</th><th>Estado</th></tr></thead>
+        <thead><tr><th>Qué</th><th>Proveedor</th><th>Precio y notas</th><th>Estado</th></tr></thead>
         <tbody id="rtable"></tbody>
       </table>
     </div>
-    <div class="legendrow"><span class="pill voy">Precio publicado</span> <span class="pill quizas">Pedir presupuesto</span> <span class="pill info">Información</span></div>
+    <div class="legendrow"><span class="pill voy">Precio publicado</span> <span class="pill quizas">Pedir presupuesto</span> <span class="pill est">Estimación</span> <span class="pill info">Información</span></div>
   </section>
 
   <!-- LISTA -->
@@ -456,11 +437,11 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     <div class="sec-head">
       <p class="eyebrow">Compartido con el grupo</p>
       <h2>Lista, pagos y votación</h2>
-      <p class="muted">Quien organiza apunta aquí a cada asistente, sus pagos y su voto para la actividad del sábado. Todo el que tenga acceso de edición ve los cambios al momento.</p>
+      <p class="muted">Quien organiza apunta aquí a cada asistente, si puede conducir, sus pagos y su voto de destino. Todo el que tenga acceso de edición ve los cambios al momento.</p>
     </div>
     <div class="roster-top">
       <div class="stat"><b class="num" id="s-voy">0</b><small>confirmados</small></div>
-      <div class="stat"><b class="num" id="s-quizas">0</b><small>en duda</small></div>
+      <div class="stat"><b class="num" id="s-drivers">0</b><small>pueden conducir (hacen falta 6)</small></div>
       <div class="stat"><b class="num" id="s-cobrado">0 €</b><small>cobrado en el bote</small></div>
       <div class="stat"><b class="num" id="s-pend">0 €</b><small>pendiente de cobrar</small></div>
     </div>
@@ -474,22 +455,22 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     </form>
     <div class="scroll panel" style="padding:6px 10px">
       <table class="data roster">
-        <thead><tr><th>Asistente</th><th>Estado</th><th>Pagos</th><th>Voto sábado</th><th></th></tr></thead>
+        <thead><tr><th>Asistente</th><th>Estado</th><th>Pagos</th><th>Destino que vota</th><th></th></tr></thead>
         <tbody id="roster"></tbody>
       </table>
       <div class="empty" id="roster-empty">Todavía no hay nadie en la lista. Añade al primero con el formulario de arriba.</div>
     </div>
     <div class="grid3" style="margin-top:16px">
-      <div class="card"><h3>Votación: actividad del sábado</h3><div class="votes" id="votes"></div></div>
-      <div class="card"><h3>Calendario de pagos al bote</h3><div class="pays" id="pays-2"></div><p class="muted" style="font-size:.85rem">Importes según el plan elegido arriba. Dos tesoreros con una cuenta compartida (por ejemplo, una cuenta de grupo en la app del banco o Bizum a una sola persona).</p></div>
-      <div class="card"><h3>Reglas del bote</h3><ul><li>Quien no paga la señal en plazo, no tiene cama asegurada.</li><li>Si alguien se cae después de la reserva, busca sustituto o pierde lo pagado de villa y barco.</li><li>Lo que sobre se devuelve a partes iguales el lunes.</li></ul></div>
+      <div class="card"><h3>Votación de destino</h3><div class="votes" id="votes"></div></div>
+      <div class="card"><h3>Calendario de pagos al bote</h3><div class="pays" id="pays-2"></div><p class="muted" style="font-size:.85rem">Importes según el destino y el plan elegidos arriba.</p></div>
+      <div class="card"><h3>Reglas del bote</h3><ul><li>Quien no paga la señal en plazo, no tiene cama asegurada.</li><li>Si alguien se cae después de reservar, busca sustituto o pierde lo pagado de casa y furgonetas.</li><li>Lo que sobre se devuelve a partes iguales el lunes.</li><li>Cuentas en <a href="https://www.tricount.com/es" target="_blank" rel="noopener">Tricount</a> (gratis).</li></ul></div>
     </div>
   </section>
 
   <!-- ORGANIZACION -->
   <section id="organizacion">
     <div class="sec-head">
-      <p class="eyebrow">De octubre a agosto</p>
+      <p class="eyebrow">De enero a agosto</p>
       <h2>Lista de tareas del organizador</h2>
       <p class="muted">Marca cada tarea al cerrarla; los demás organizadores lo ven.</p>
     </div>
@@ -502,15 +483,15 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     <div class="sec-head">
       <p class="eyebrow">Solo para los 19</p>
       <h2>Sorpresas para Andrés</h2>
-      <p class="muted">Lo que hace que una despedida se recuerde no es el precio. Es que se note que le conocéis desde pequeños.</p>
+      <p class="muted">Lo que hace que una despedida se recuerde es que se note que le conocéis desde pequeños.</p>
     </div>
     <div class="grid3">
-      <div class="card"><h3>El vídeo</h3><p class="muted">Mensajes de 30 segundos de la novia, sus padres, sus hermanos y algún profesor o entrenador de la infancia. Se pone en la pool party del sábado.</p></div>
-      <div class="card"><h3>Las camisetas</h3><p class="muted">Una foto de Andrés de niño (la más vergonzosa que consiga su madre) y la frase “Operación Andrés · Algarve 2027”. Él lleva una distinta.</p></div>
-      <div class="card"><h3>El libro</h3><p class="muted">Cada uno escribe una carta o un recuerdo de infancia. Se encuaderna y se le da en la cena de gala. Es lo que guardará.</p></div>
-      <div class="card"><h3>El trivial de Andrés</h3><p class="muted">20 preguntas sobre su vida en la cena: su primer gol, su primera novia, su peor corte de pelo. Si falla, bebe.</p></div>
-      <div class="card"><h3>Retos amables</h3><ul><li>Conseguir una foto con un grupo de despedida de otro país.</li><li>Pedir la cena en portugués.</li><li>Cantar en el barco la canción de vuestro primer verano juntos.</li></ul></div>
-      <div class="card"><h3>El trofeo</h3><p class="muted">Una copa grabada con su nombre y la fecha. Va directo a su salón y la novia lo sabrá todo.</p></div>
+      <div class="card"><h3>El vídeo</h3><p class="muted">Mensajes de 30 segundos de la novia, sus padres, sus hermanos y algún profesor o entrenador de la infancia. Se pone en la fiesta de la piscina del sábado.</p></div>
+      <div class="card"><h3>Las camisetas</h3><p class="muted">Una foto de Andrés de niño y "Operación Andrés 2027". Él lleva una distinta. Desde 7,34 € la unidad para 20 en <a href="https://www.crealo.es/camisetas-personalizadas/20822-camiseta-personalizada-especial-despedidas-de-solteroa.html" target="_blank" rel="noopener">Crealo</a>.</p></div>
+      <div class="card"><h3>El libro</h3><p class="muted">Cada uno escribe una carta o un recuerdo de infancia. Se le da en la cena de gala. Es lo que guardará.</p></div>
+      <div class="card"><h3>El trivial de Andrés</h3><p class="muted">20 preguntas sobre su vida en la cena: su primer gol, su primera novia, su peor corte de pelo.</p></div>
+      <div class="card"><h3>Retos amables</h3><ul><li>Foto con otro grupo de despedida.</li><li>Pedir la ronda imitando el acento gaditano.</li><li>Cantar en el barco la canción de vuestro primer verano juntos.</li></ul></div>
+      <div class="card"><h3>El trofeo</h3><p class="muted">Una copa grabada con su nombre y la fecha, desde 2,99 € en <a href="https://www.maxitrofeo.com/trofeos-personalizados" target="_blank" rel="noopener">MaxiTrofeo</a> (grabado a confirmar).</p></div>
     </div>
   </section>
 
@@ -521,119 +502,299 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
       <h2>Lo práctico</h2>
     </div>
     <div class="grid3">
-      <div class="card"><h3>Documentación</h3><ul><li>DNI o pasaporte en vigor (sin caducar en agosto).</li><li>Tarjeta Sanitaria Europea: se pide gratis en la <a href="https://sede.seg-social.gob.es/wps/portal/sede/sede/Ciudadanos/asistencia+sanitaria/06asistencia+sanitaria" target="_blank" rel="noopener">sede de la Seguridad Social</a>.</li><li>Seguro de viaje con cancelación, por si alguien se lesiona antes.</li></ul></div>
-      <div class="card"><h3>En la maleta</h3><ul><li>Camisa blanca para el sábado.</li><li>Protector 50, gorra y gafas de sol.</li><li>Bañador de recambio y chanclas.</li><li>Cargador y batería externa.</li></ul></div>
-      <div class="card"><h3>Datos útiles</h3><ul><li>Hora: una hora menos que en España.</li><li>Emergencias: 112. Línea de salud SNS 24: 808 24 24 24 (<a href="https://www.gov.pt/guias/contactos-de-emergencia-em-portugal" target="_blank" rel="noopener">gov.pt</a>).</li><li>Agosto: máximas de unos 28 °C y mar a unos 21 °C (<a href="https://weather2travel.com/algarve/albufeira/august/" target="_blank" rel="noopener">fuente</a>).</li><li>Propina habitual: 5–10 %.</li></ul></div>
+      <div class="card"><h3>Normas en Andalucía</h3><ul><li>Beber en la calle está prohibido por la ley andaluza 7/2006 (<a href="https://www.boe.es/boe/dias/2006/11/30/pdfs/A42133-42136.pdf" target="_blank" rel="noopener">BOE</a>).</li><li>Sevilla y Málaga multan disfraces con complementos sexuales; en Cádiz, Conil y Tarifa no he encontrado ordenanza propia. Disfraz de Andrés, sin obscenidades.</li><li>No hay tasa turística en Andalucía.</li></ul></div>
+      <div class="card"><h3>En la maleta</h3><ul><li>DNI en vigor y tarjeta sanitaria.</li><li>Camisa blanca para la cena de gala.</li><li>Protector solar 50, gorra y chanclas.</li><li>Pasaporte solo si se va a Tánger desde Tarifa.</li></ul></div>
+      <div class="card"><h3>Datos útiles</h3><ul><li>Emergencias: 112.</li><li>En la Región de Murcia no hay festivos del 19 al 23 de agosto de 2027; Totana tiene los suyos el 7 de enero y el 10 de diciembre (<a href="https://www.borm.es/services/anuncio/844400/pdf" target="_blank" rel="noopener">BORM</a>).</li><li>Seguro de cancelación desde 12,03 € en <a href="https://heymondo.es/seguro-cancelacion-viaje/" target="_blank" rel="noopener">Heymondo</a>.</li></ul></div>
     </div>
   </section>
 
   <footer>
     <div class="tile" aria-hidden="true" style="height:12px;background-size:12px 12px"></div>
-    <p>Precios y enlaces comprobados el 6 de octubre de 2026. Salvo las villas de Airbnb, los precios son tarifas de 2026: hay que reconfirmarlos al reservar para agosto de 2027.</p>
+    <p>Precios y enlaces comprobados el 24 de diciembre de 2026. Salvo los alojamientos de Airbnb con fechas, son tarifas de 2026: hay que reconfirmarlas al reservar para agosto de 2027. Lo marcado como estimación es un cálculo propio con la fuente indicada.</p>
     <p>Hecho para Andrés, por los de siempre.</p>
   </footer>
 </div>
 <div class="toast" id="toast" hidden></div>
 
 <script>
-(() => {
+{
   const $ = s => document.querySelector(s);
   const eur = n => new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',maximumFractionDigits:0,useGrouping:'always'}).format(Math.round(n));
   const store = {get(k){try{return JSON.parse(localStorage.getItem('opandres:'+k))}catch(e){return null}},set(k,v){try{localStorage.setItem('opandres:'+k,JSON.stringify(v))}catch(e){}}};
+  const esc = v => String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const A = (u,t) => `<a href="${u}" target="_blank" rel="noopener">${t}</a>`;
   let toastT; const toast = m => {const t=$('#toast');t.textContent=m;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>t.hidden=true,2600)};
 
-  /* ---------- countdown ---------- */
-  const days = Math.ceil((new Date('2027-08-19T06:00:00+02:00') - new Date())/864e5);
-  $('#f-count').textContent = days > 0 ? days : '¡Ya!';
+  /* ---------- destinos ---------- */
+  const DN = {tarifa:'Tarifa',cadiz:'Cádiz',conil:'Conil'};
+  const ROUTES = {
+    tarifa:{km:'≈506 km',t:'≈6 h (Rome2Rio: 5 h 15)',route:'A-7, A-91, A-92N, A-92, AP-46, AP-7 por la Costa del Sol, N-340',toll:'Sí: AP-46 y AP-7 (≈26 € por furgoneta y trayecto, precios de 2026). Sin peajes por el interior: ≈580 km y ≈7 h–7 h 45 (A-384, A-381).'},
+    cadiz:{km:'≈519 km',t:'≈6 h 27 (Rome2Rio: 5 h 50)',route:'A-7, A-91, A-92N, A-92, A-384, A-382 por Jerez, AP-4',toll:'No. La AP-4 es gratuita desde 2020 ('+A('https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/fomento/Paginas/2019/301219-peajes.aspx','Moncloa')+').'},
+    conil:{km:'≈568 km',t:'≈6 h 42 (Rome2Rio: 6 h 30)',route:'La misma que a Cádiz hasta Jerez, después AP-4/A-4 y A-48',toll:'No.'}
+  };
+  const COMPARE = {
+    tarifa:{pro:['El mejor sitio para kitesurf y windsurf','Ballenas y delfines en el Estrecho','Bolonia y Baelo Claudia gratis'],con:['Casi no hay casas para 20: la de Tarifa es un hostel sin piscina (6.556 €) y las baratas están en Vejer o Barbate, a 40–45 min','Peajes si se va por la Costa del Sol','Con Levante fuerte, las playas de Tarifa se vuelven incómodas']},
+    cadiz:{pro:['Ciudad con ambiente, tapeo y la cena de gala con menú de grupo publicado (El Faro)','Barcos por la bahía, karting y bodegas de Jerez y El Puerto'],con:['En Cádiz capital no hay ninguna casa para 20: hay que dormir en El Puerto o en Jerez, a 30–50 min','Zona de bajas emisiones: las furgonetas no pueden entrar al casco sin permiso']},
+    conil:{pro:['Fincas para los 20 a 10–20 min del centro','Surf en El Palmar, barco por las calas de Roche, quads y noche con discotecas hasta las 6:00','Sin peajes, aparcamiento gratis'],con:['El viaje más largo (≈568 km, ≈6 h 42)','Las casas grandes son casas rurales: precio orientativo, hay que pedir presupuesto con fechas']}
+  };
 
-  /* ---------- itinerary tabs ---------- */
-  const tabs=[...document.querySelectorAll('.daybtn')];
-  const showDay=i=>{tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);document.getElementById('d-'+j).hidden=j!==i});store.set('day',i)};
-  tabs.forEach((t,i)=>t.addEventListener('click',()=>showDay(i)));
-  tabs.forEach((t,i)=>t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(i+(e.key==='ArrowRight'?1:3))%4;showDay(n);tabs[n].focus()}}));
-  const sd=store.get('day'); if(Number.isInteger(sd)&&sd>=0&&sd<4) showDay(sd);
-
-  /* ---------- budget model ---------- */
-  const CATS = {aloj:{n:'Alojamiento',c:'var(--c1)'},trans:{n:'Transporte',c:'var(--c2)'},act:{n:'Actividades',c:'var(--c3)'},food:{n:'Comida y bebida',c:'var(--c4)'},party:{n:'Fiesta',c:'var(--c5)'},otros:{n:'Otros',c:'var(--c6)'}};
-  const LV = ['Ajustado','Equilibrado','Épico'];
-  // mode: 'g' = total del grupo; 'p' = por persona (asistente). own: lo compra cada uno.
-  const ITEMS = [
-    {id:'villa',cat:'aloj',mode:'g',label:'Villa 3 noches',url:'https://www.airbnb.com/s/Albufeira--Portugal/homes?adults=20&checkin=2027-08-19&checkout=2027-08-22&currency=EUR',det:['Sea View Villa, 7 dorm. para 20 (4.471 € en Airbnb)','Retreat for Groups, 10 dorm. y 2 piscinas (6.425 € en Airbnb)','Retreat for Groups + salida tardía y extras (≈7.000 €)'],v:[4500,6500,7000]},
-    {id:'tasa',cat:'aloj',mode:'p',label:'Tasa turística de Albufeira',url:'https://postal.pt/nacional/esta-cidade-algarvia-ja-comecou-a-cobrar-taxa-turistica-mas-existem-isencoes/',det:['2 € por persona y noche (abril–octubre)','2 € por persona y noche (abril–octubre)','2 € por persona y noche (abril–octubre)'],v:[6,6,6]},
-    {id:'coach',cat:'trans',mode:'g',label:'Viaje Totana – Algarve y transporte allí',url:'https://www.autocaresbelmonte.com/presupuesto/',det:['3 furgonetas de 9 plazas 4 días + paso a Portugal + gasóleo','Autocar con conductor 4 días (presupuesto a pedir)','Autocar con conductor, 2 conductores o vehículo premium'],v:[2600,4500,4900]},
-    {id:'bolt',cat:'trans',mode:'p',label:'Taxis por la noche (3 noches)',url:'https://www.taxi-calculator.com/taxi-rate-albufeira/1211',det:['≈15–17 € por taxi de 4 cada trayecto','≈15–17 € por taxi de 4 cada trayecto','Monovolúmenes de 8 plazas reservados'],v:[25,25,35]},
-    {id:'boat',cat:'act',mode:'g',label:'Barco a las cuevas de Benagil',url:'https://albufeirastagdo.com/party/private-boat-party/',det:['Tour compartido 3 h (desde 45 € por persona)','Barco privado 3 h con barra libre y paddle (desde 80 € por persona)','BBQ Boat Party 5 h con barra libre (desde 120 € por persona)'],v:[900,1600,2400]},
-    {id:'adv',cat:'act',mode:'p',label:'Actividad del sábado (la más votada)',url:'https://algarvemoments.pt/en/quad-buggy-tours/',det:['Paintball (desde 45 € por persona)','Buggy 1 h 30, 2 por buggy (desde 132 € el buggy)','Buggy 3 h, 2 por buggy (desde 198 € el buggy)'],v:[45,75,110]},
-    {id:'dj',cat:'party',mode:'g',label:'Pool party: fotógrafo y DJ',url:'https://www.pelago.com/en-GB/activity/pupma43hx-hire-photographer-professional-photo-shoot-algarve-faro/',det:['Altavoz propio y fotos nuestras','Fotógrafo 2 h (≈441 £)','Fotógrafo 2 h + DJ 3 h (desde 450 €)'],v:[0,550,900]},
-    {id:'super',cat:'food',mode:'p',label:'Compra para la villa (Apolónia, entrega en la villa)',url:'https://www.apolonia.com/',det:['Desayunos, agua, bebida y barbacoa del jueves','Lo mismo con mejor carne y bebida','Compra premium: mejor carne, marisco y bebida'],v:[60,70,85]},
-    {id:'rest',cat:'food',mode:'p',label:'Restaurantes (vie, sáb, dom)',url:'https://restauranteramires.com',det:['Pescado sencillo, rodízio La Bodega, Ramires','Sueste, rodízio con vino (≈57 £), Ramires','Sueste, MöTAO Vilamoura (>50 €), Ramires'],v:[100,145,170]},
-    {id:'drinks',cat:'party',mode:'p',label:'Copas y entradas (3 noches)',url:'https://www.libertosclub.com',det:['Bares, sin discoteca de pago','Bares + entradas (10–30 €)','Bares + entradas + rondas extra'],v:[70,90,95]},
-    {id:'vip',cat:'party',mode:'g',label:'Mesa VIP con botellas, sábado',url:'https://www.libertosclub.com',det:['Sin mesa','Mesa con ≈6 botellas (≈120–150 € la botella)','Mesa con ≈7 botellas'],v:[0,850,1000]},
-    {id:'kit',cat:'otros',mode:'p',label:'Kit: camisetas, disfraz, trofeo, libro',url:'https://www.crealo.es/camisetas-personalizadas/20822-camiseta-personalizada-especial-despedidas-de-solteroa.html',det:['Camisetas (7,34 €) y disfraz','Camisetas, disfraz y trofeo (desde 12,99 €)','Todo + libro de cartas encuadernado'],v:[10,15,20]},
-    {id:'ins',cat:'otros',mode:'p',own:true,label:'Seguro de viaje con cancelación',url:'https://heymondo.es/seguro-cancelacion-viaje/',det:['Cancelación básica (desde 12,03 €)','Cancelación y asistencia','Cancelación y asistencia premium'],v:[15,20,25]},
+  /* itinerary: [time, title, text, tags] */
+  const TRIP_IN = (d) => [
+    ['07:00','Salida desde Totana','Tres furgonetas recogidas en Demetrio y Javi el miércoles por la tarde. Dos conductores por furgoneta.',['book']],
+    ['09:15','Desayuno en ruta','Parada de 30 minutos en la zona de Guadix o Granada (A-92N y A-92).',[]],
+    ['11:45','Segunda parada','Zona de Antequera. Cambio de conductores.',[]],
+    ['14:30','Llegada a la casa','Entre 6 y 6 h 45 de conducción según la casa (ver los tiempos en Alojamiento), más las dos paradas. '+(d==='tarifa'?'Por la AP-46 y la AP-7 (con peajes); sin peajes, por el interior, una hora más.':'Sin peajes en todo el viaje.'),[]],
+    ['15:00','Check-in, sorteo de camas y entrega del kit','Camisetas con la foto de Andrés de pequeño y su disfraz oficial, que lleva hasta la cena.',['star']]
   ];
-  const state = {pax:20, flight:0, cont:5, invite:true, lv:Object.fromEntries(ITEMS.map(i=>[i.id,1]))};
-  const saved = store.get('calc'); if(saved&&typeof saved==='object'&&saved.v===3){Object.assign(state,saved); state.lv=Object.assign(Object.fromEntries(ITEMS.map(i=>[i.id,1])),saved.lv||{})}
+  const DAYS = {
+    tarifa:[
+      [...TRIP_IN('tarifa'),
+       ['17:00','Playa de Los Lances o Valdevaqueros','Ojo: en el aparcamiento de Los Lances hay señales que prohíben furgonetas. Con Levante fuerte, mejor Bolonia.',[]],
+       ['21:00','Cena en Tarifa','Atún y arroces en '+A('https://gastroranking.es/r/restaurante-la-pescaderia_17569/','La Pescadería')+', junto al puerto (abre todos los días hasta las 00:00; precio no publicado).',['book']],
+       ['23:30','Primera noche en el casco de Tarifa','Mombassa, El Cateto o Bendito Tarifa. La noche empieza hacia la 1:00.',[]]],
+      [['10:00','Avistamiento de cetáceos','Delfines, calderones y, con suerte, orcas en el Estrecho. 2 horas, desde 53,47 US$ en '+A('https://www.civitatis.com/es/tarifa/avistamiento-cetaceos/','Civitatis')+', o con '+A('https://www.firmm.org/es/for','FIRMM')+' (precio no publicado).',['book','star']],
+       ['13:00','Comida','En Tarifa o de camino a Bolonia.',[]],
+       ['16:00','Bolonia: Baelo Claudia y la duna','Ciudad romana junto a la playa, entrada gratuita en verano ('+A('https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/evento/conjunto-arqueologico-de-baelo-claudia-en-verano-2026','Junta de Andalucía')+'). Baño y subida a la duna.',[]],
+       ['19:30','Atardecer en un chiringuito','Waikiki, Balneario o Dunna Playa, con DJ al atardecer.',[]],
+       ['00:30','Café del Mar Tarifa Club','Zonas VIP (precio no publicado).',[]]],
+      [['10:30','Actividad del sábado','La más votada: kitesurf 3 h (desde 90 €), ruta a caballo por las dunas 90 min (desde 45 €) o paintball (desde 20 €).',['book']],
+       ['15:00','Fiesta en la piscina de la casa','Vídeo sorpresa de la novia y la familia, retos y fotos de grupo.',['star']],
+       ['21:30','Cena de gala en El Campero, Barbate','El templo del atún rojo, a 15 minutos de Vejer. Carta unos 55 €; menú degustación 98–145 € según la fuente. Discursos, trivial y trofeo.',['book','star']],
+       ['00:30','Noche','En Tarifa, o en Conil si la casa está en Vejer (15 minutos).',[]]],
+      [['10:30','Recoger y check-out','Revisión de la casa en grupo para recuperar la fianza.',[]],
+       ['11:30','Último baño','Zahara de los Atunes o El Palmar, de camino a casa.',[]],
+       ['13:30','Comida y salida','Comida temprana y salida a las 15:00. Conductores descansados y sin alcohol.',[]],
+       ['22:00','Llegada a Totana','Aproximada, con dos paradas.',[]]]
+    ],
+    cadiz:[
+      [...TRIP_IN('cadiz'),
+       ['18:00','A Cádiz en furgoneta, sin entrar al casco','Cádiz tiene zona de bajas emisiones: se deja la furgoneta en el '+A('https://interparking.es/en/find-parking/canalejas','parking Canalejas')+' (2,1 m de altura, 25,95 € las 24 h).',[]],
+       ['19:00','Playa de La Caleta y paseo','Atardecer en La Caleta.',[]],
+       ['21:00','Tapeo en La Viña','Taberna '+A('https://www.guiarepsol.com/es/fichas/taberna-casa-manteca-325685/','Casa Manteca')+' y pescaíto en cartucho de '+A('https://andalucia.org/en/cadiz-where-to-eat-freiduria-las-flores','Freiduría Las Flores')+'.',[]],
+       ['23:30','Noche en Punta San Felipe','Sala Momart y Supersonic. A la vuelta, los conductores de guardia.',[]]],
+      [['11:00','Barco por la bahía','Según el plan: 2 veleros privados para 10 desde Puerto Sherry (desde 235 € cada uno, 3–4 h, bebida propia) o 2 veleros Funny Sailing (desde 640 € cada uno, barra libre a presupuesto).',['book','star']],
+       ['15:00','Comida en El Puerto de Santa María','De vuelta del barco.',[]],
+       ['17:30','Piscina en la casa','',[]],
+       ['21:30','Flamenco en Cádiz','Taberna Flamenca La Cava (entradas 12–25 € según una guía; precio oficial no verificado).',['book']],
+       ['00:30','Paseo Marítimo','Bares del Paseo Marítimo y Posada de Babylonia.',[]]],
+      [['11:00','Actividad del sábado','La más votada: karting en Jerez (desde 62 €), paintball en Chiclana (desde 25 €) o surf en La Victoria (desde 25 €).',['book']],
+       ['15:00','Fiesta en la piscina de la casa','Vídeo sorpresa, retos y fotos de grupo.',['star']],
+       ['21:30','Cena de gala en El Faro de Cádiz','Menú de grupo de 51, 68 u 82 € con bebida, para grupos de 8 a 40 ('+A('https://www.elfarodecadiz.com/restaurante-menu-grupos.php','menús publicados')+'). Confirmar comensales 48 h antes. Discursos, trivial y trofeo.',['book','star']],
+       ['00:30','Noche en Cádiz','Punta San Felipe o El Pópulo.',[]]],
+      [['10:30','Recoger y check-out','',[]],
+       ['11:30','Bodega Osborne, El Puerto','Cata de 12 € (vino) o visita de 12:00 (reservas 956 869 100). Los conductores, sin catar.',['book']],
+       ['13:30','Comida y salida','Salida a las 15:00 por la AP-4 (sin peaje).',[]],
+       ['22:00','Llegada a Totana','Aproximada, con dos paradas.',[]]]
+    ],
+    conil:[
+      [...TRIP_IN('conil'),
+       ['17:00','Playa de La Fontanilla','Aparcamiento gratis en El Roqueo o en el recinto ferial.',[]],
+       ['21:00','Barbacoa en la casa','Con la compra del súper.',[]],
+       ['23:30','Primera noche en Conil','Plaza de España: Palo Palo, La Casa Inquieta (música en directo) y Mojito.',[]]],
+      [['10:30','Barco por las calas de Roche','Según el plan: paseo desde el puerto de Conil con baño en Cala del Aceite (desde ~49 US$ por persona), catamarán desde Sancti Petri (desde 23 €) o 2 veleros privados (desde 640 € cada uno).',['book','star']],
+       ['14:00','Comida en la playa','',[]],
+       ['17:00','Piscina y siesta','',[]],
+       ['21:00','Tapas de atún','Bar Los Hermanos o El Roqueo.',[]],
+       ['00:30','Discoteca','Icaro (cierra a las 7:00) o La Luna.',[]]],
+      [['10:30','Actividad del sábado','La más votada: surf en El Palmar (35 € la clase de 2 h) o quads por los pinares de Roche (desde 90 € individual, 120 € biplaza).',['book']],
+       ['15:00','Fiesta en la piscina de la casa','Vídeo sorpresa, retos y fotos de grupo.',['star']],
+       ['21:30','Cena de gala en Francisco Fontanilla','Salones privados de hasta 40 personas. Menús de grupo de 58–64 € con bebida o degustación de atún de 73 € (publicados como menús de Navidad: pedir el de agosto). Cierra los martes.',['book','star']],
+       ['00:30','El Cortijo, El Palmar','Discoteca al aire libre de junio a septiembre, hasta las 6:00.',[]]],
+      [['10:30','Recoger y check-out','',[]],
+       ['11:30','Último baño en las calas de Roche','',[]],
+       ['13:30','Comida y salida','Salida a las 15:00. Conductores descansados y sin alcohol.',[]],
+       ['22:30','Llegada a Totana','Aproximada, con dos paradas.',[]]]
+    ]
+  };
+  const ASIDE = {
+    tarifa:['Con Levante, Los Lances y Valdevaqueros se llenan de arena: plan B en Bolonia o en la costa de Barbate.','Para Tánger hace falta pasaporte (el DNI no vale): ferry de 1 h desde ~27 € el trayecto (Baleària y AML).','Los chiringuitos y discotecas no publican precios.'],
+    cadiz:['La zona de bajas emisiones de Cádiz exige permiso a vehículos de fuera: no entrar al casco con las furgonetas.','En la playa de La Victoria, la pelota solo en zonas autorizadas de 12:00 a 20:30 (multa de hasta 750 €).','Último tren de cercanías hacia las 22:00–23:50: de noche, conductores de guardia.'],
+    conil:['El viernes por la mañana no se puede aparcar en el recinto ferial (mercadillo).','Para la noche, conductores de guardia o taxi (Conil–El Palmar unos 12–18 € por coche, estimación).','Muchas casas rurales de la zona vetan a grupos jóvenes: decid siempre que es una despedida.']
+  };
 
-  const tbody = $('#items tbody');
-  tbody.innerHTML = ITEMS.map(it=>`<tr><td><div class="lbl"><span class="dot" style="background:${CATS[it.cat].c}"></span>${it.label}</div><div class="det" id="det-${it.id}"></div><a class="rlink" href="${it.url}" target="_blank" rel="noopener">Dónde reservar ↗</a></td>
+  /* alojamientos: [nombre, lugar, plazas, piscina, precio, estado, url, nota] */
+  const ALOJ = {
+    tarifa:{intro:'En Tarifa solo hay una casa entera para 20: un hostel junto a la playa sin piscina. Las fincas para 20 con piscina están en Vejer y Barbate, a 40–45 minutos; Huerta Belinda (8 km) no está libre esas fechas.',list:[
+      ['Casa El Buda','Vejer, Cañada Ancha · ~45 min de Tarifa','20 plazas (3 casas en una finca, 14 camas + supletorias)','Climatizada y jacuzzi','≈1.620 € (≈27 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/casa-el-buda','Precio orientativo sin fecha: pedir presupuesto para el 19–22 de agosto. Licencia VTAR/CA/03242.','555 km · ≈6 h 34'],
+      ['Finca Naveda','Barbate, Manzanete · ~40 min de Tarifa','20 plazas en una casa (9 dorm., 17 camas)','13×8 m con trampolín','≈2.760 € (≈46 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/finca-naveda','Precio orientativo sin fecha: pedir presupuesto. Licencias CA/01700 y CA/01870.','560 km · ≈6 h 38'],
+      ['Wild House Tarifa','Valdevaqueros · ~10 min de Tarifa','26 camas en 5 dormitorios (casi todas literas)','No (primera línea de playa)','6.556 € las 3 noches','ok','https://www.airbnb.es/rooms/34146512?adults=16&check_in=2027-08-19&check_out=2027-08-22&currency=EUR','Precio de Airbnb para el 19–22 ago 2027. Sin aire acondicionado. No admite fiestas ni eventos. Licencia VFT/CA/07150.','516 km · ≈6 h 05'],
+      ['Casas Rubio Puerta','Vejer, Cañada Ancha · ~45 min de Tarifa','≈26 plazas (5 casas en una finca)','Varias, con jacuzzi','≈1.560 € (≈26 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/casa-el-eucalipto','Precio orientativo sin fecha. Está en la misma finca que Casa El Buda.','555 km · ≈6 h 34']
+    ]},
+    cadiz:{intro:'En Cádiz capital no hay ninguna casa entera para 20: las más grandes son pisos de 10. Las casas donde cabéis todos están en las afueras, en El Puerto de Santa María y la campiña de Jerez, a 30–50 minutos.',list:[
+      ['Casa rural en El Puerto de Santa María','Zona rural de El Puerto · ~30–35 min de Cádiz','20 plazas (19 + 1 supletoria; 7 dorm., 14 camas)','Privada','2.070 € las 3 noches (≈2.760 € si cobra 4)','presu','https://www.airbnb.es/rooms/39399146','Precio de Airbnb para el 19–22 ago 2027, pero exige 4 noches en julio y agosto: preguntar. No permite música alta ni fiestas nocturnas. Licencia VTAR/CA/05026.','514 km · ≈6 h 22'],
+      ['Villa de lujo para grupos','Campiña de Jerez · ~40 min de Cádiz','22–28 plazas (11 dorm., 21 camas, 8 baños)','2 piscinas','3.700 € (fechas por confirmar)','presu','https://www.airbnb.es/rooms/17620272','El precio salió en "fechas alternativas": confirmar el 19–22. Descanso de 02:00 a 09:00. Licencia VTAR/CA/01463.','490 km · ≈6 h 06'],
+      ['Casa Al-Andalus','El Chaparrito, Jerez · ~50 min de Cádiz','20 plazas','Sí','Desde 25 € por persona y noche (≥1.500 €)','presu','https://www.sensacionrural.es/casas-rurales-en-cadiz/casa-al-andalus_39883','Tarifa de agosto no publicada: pedir presupuesto (tel. 956 160 815).','≈490 km · ≈6 h 06 (hasta Jerez)'],
+      ['Finca en Chiclana (La Barrosa)','Chiclana · ~30 min de Cádiz','≈29–32 plazas (cortijo + 3 casitas)','Sí','1.500 € las 3 noches','info','https://www.airbnb.es/rooms/1710916342529759663','Precio de Airbnb para las fechas, pero no admite grupos menores de 30 años y no tiene reseñas. Solo si encaja con el grupo.','530 km · ≈6 h 42']
+    ]},
+    conil:{intro:'En Conil hay casas rurales con varias viviendas en la misma finca donde caben los 20, a 10–20 minutos del centro. Los precios son orientativos por persona y noche: hay que pedir presupuesto con fechas.',list:[
+      ['Finca El Estribo','Chiclana · ~20 min de Conil','26–32 plazas (13 dorm., 23 camas)','2 piscinas','≈1.740 € (≈29 € por persona y noche)','est','https://fincaelestribo.es','Acepta celebraciones (reseñas de grupos de 30 y bodas). Contacto: Mari Carmen, 687 239 412. Precio orientativo: pedir presupuesto.','525 km · ≈6 h 34 (hasta Chiclana)'],
+      ['Casas Villanueva','Las Parcelas de Roche · ~10 min de Conil','23 plazas (varias casas en una parcela)','Una por casa','≈1.920 € (≈32 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/casasvillanueva','La mejor situada, cerca de las calas. Licencia VTAR/CA/00799. Precio orientativo: pedir presupuesto.','542 km · ≈6 h 46'],
+      ['Casas Rubio Puerta','Vejer, Cañada Ancha · ~15 min de Conil','≈26 plazas (5 casas en una finca)','Varias, con jacuzzi','≈1.560 € (≈26 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/casa-el-eucalipto','Temporada alta del 15 de junio al 15 de septiembre. Precio orientativo: pedir presupuesto.','555 km · ≈6 h 34'],
+      ['Finca Andalucía','Conil · ~5–10 min','20 según la descripción (12 camas)','Agua salada','2.556 € (descartada)','info','https://www.airbnb.es/rooms/2127914','En agosto pide una semana mínima: no sirve para 3 noches.','568 km · ≈6 h 42']
+    ]}
+  };
+
+  /* actividades: [actividad, dónde, precio, nota, estado] */
+  const ACTS = {
+    tarifa:[
+      ['Avistamiento de cetáceos 2 h',A('https://www.civitatis.com/es/tarifa/avistamiento-cetaceos/','Civitatis')+' · '+A('https://www.firmm.org/es/for','FIRMM')+' (tel. 956 627 008)','Desde 53,47 US$','FIRMM no publica precio; en julio y agosto hace salidas de 3 h'],
+      ['Kitesurf, clase de 3 h',A('https://www.yumping.com/ofertas/kitesurf/cadiz/curso-de-kitesurf-de-3-horas-en-tarifa--o19983','Wavehole Tarifa'),'Desde 90 € por persona','Con barco de rescate; grupos de 1–2'],
+      ['Kitesurf en grupo',A('https://www.manawa.com/es-ES/actividad/espana/tarifa/kitesurf/kitesurf-en-tarifa-cursos-en-grupo-para-principiantes/1615','3Sixty Concept (Manawa)'),'Desde 60 €','No aclara si es por persona; grupos de 4'],
+      ['Windsurf, iniciación 2 h',A('https://www.yumping.com/ofertas/windsurf/cadiz/clase-windsurf-iniciacion-adultos-grupo-tarifa-2h--o57608','Wind and Water Experience'),'Desde 65 € por persona','Grupos de 1–6'],
+      ['Ruta a caballo por playas y dunas 90 min',A('https://www.yumping.com/ofertas/rutas-a-caballo/cadiz/ruta-ecuestre-por-las-playas-de-tarifa-90-min--o43840','Rutas a Caballo Tarifa'),'Desde 45 € por persona','Grupos de 2 a 100'],
+      ['Paintball',A('https://www.yumping.com/ofertas/paintball/cadiz/partida-de-paintball-en-tarifa-con-100-bolas--o43704','Multiaventura Paloma'),'Desde 18 € (100 bolas)','200 bolas desde 20 €'],
+      ['Baelo Claudia y duna de Bolonia',A('https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/evento/conjunto-arqueologico-de-baelo-claudia-en-verano-2026','Junta de Andalucía'),'Gratis','Horario de verano por confirmar'],
+      ['Tánger en el día',A('https://www.ferryhopper.com/es/ferry-routes/direct/ferry-tarifa-tanger','Ferry Tarifa–Tánger (Ferryhopper)'),'Desde ~27 € el trayecto','Pasaporte con 6 meses de validez; excursiones guiadas 89–115 € (no verificado)'],
+      ['Barco privado para 20','Albarco (Sancti Petri) · info@albarco.com','Precio no publicado','En Barbate y Zahara solo hay barcos de 6–11 plazas'],
+      ['Motos de agua','—','No verificado','No he encontrado operador fiable en Tarifa']
+    ],
+    cadiz:[
+      ['2 veleros privados para 10',A('https://www.yumping.com/ofertas/paseos-en-barco/cadiz/despedida-de-soltera-en-velero-bahia-cadiz-3-horas--o28666','360 Sail (Puerto Sherry)'),'Desde 235 € el barco, 3–4 h','Bebida propia; reseñas antiguas (2015–17)'],
+      ['Velero con barra libre',A('https://www.yumping.com/paseos-en-barco/funny-sailing--e19703112','Funny Sailing'),'Desde 640 € el barco','Barra libre a presupuesto; última reseña 2022'],
+      ['Catamarán privado para 20+',A('https://www.yumping.com/paseos-en-barco/albarco--e4494','Albarco'),'Precio no publicado','Catamaranes de 110 y 150 plazas; pedir presupuesto'],
+      ['Catamarán al atardecer (compartido)',A('https://www.civitatis.com/es/cadiz/paseo-catamaran-bahia-cadiz-atardecer/','Civitatis'),'Desde 28,85 US$','1 h 30 con copa de cava'],
+      ['Karting, Gran Premio',A('https://www.yumping.com/ofertas/karting/cadiz/gran-premio-de-karting-en-jerez-de-la-frontera-30m--o29962','Racing Dakart (Jerez)'),'Desde 62 € por persona','Grupos de 10 a 20'],
+      ['Paintball (400 bolas)',A('https://www.yumping.com/ofertas/paintball/cadiz/despedida-de-paintball-en-cadiz-con-400-bolas--o45557','Paintball Cádiz (Chiclana)'),'Desde 25 € por persona','Última reseña de 2019: confirmar que sigue abierto'],
+      ['Motos de agua',A('https://www.salir.com/donde-alquilar-motos-de-agua-en-cadiz-art-927.html','Puerto Sherry (Salir.com)'),'30 min 80 €, 60 min 129 €','Sin titulación'],
+      ['Surf, clase de 1 h 30',A('https://www.yumping.com/surf/cadiz-surf-center-csc--e19701500','Cádiz Surf Center'),'Desde 25 €','Playa Victoria'],
+      ['Bodega Osborne',A('https://www.osborne.es/en/experiencia-bodega-osborne-cadiz-visita-catas','Osborne, El Puerto'),'Catas 12–35 €','Precio de la visita guiada no publicado; Civitatis desde 28,32 US$'],
+      ['Bodega Tío Pepe',A('https://www.civitatis.com/es/jerez/visita-bodegas-tio-pepe/','Civitatis (Jerez)'),'Desde 31,95 US$','1 h 30 con 2 o 4 copas'],
+      ['Flamenco',A('https://www.andalucia.org/en/cadiz-flamenco-taberna-flamenca-la-cava','Taberna Flamenca La Cava'),'12–25 € (no verificado)','La web oficial no cargó; precios de una guía']
+    ],
+    conil:[
+      ['Surf en El Palmar, clase de 2 h',A('https://www.escueladesurf9pies.com/en/courses-rentals/prices','Escuela de Surf 9 Pies'),'35 € por persona','Grupos de máx. 6: para 20, 4 grupos'],
+      ['Paseo en barco con baño en Cala del Aceite',A('https://www.civitatis.com/es/conil-de-la-frontera/paseo-barco-conil-frontera/','Civitatis (puerto de Conil)'),'Desde ~49 US$','2 h; no indica opción privada'],
+      ['Catamarán desde Sancti Petri',A('https://www.checkyeti.com/es/p/4557/albarco-cruceros-sancti-petri','Albarco Cruceros'),'Desde 15–23 €','Salidas públicas; privado con barra libre a presupuesto (info@albarco.com)'],
+      ['Velero con barra libre',A('https://www.yumping.com/paseos-en-barco/funny-sailing--e19703112','Funny Sailing (sale también de Sancti Petri)'),'Desde 640 € el barco','Barra libre a presupuesto'],
+      ['Quads por los pinares de Roche 90 min',A('https://www.yumping.com/quads/quads-cadiz--e19784896','Quads Cádiz'),'Individual desde 90 €; biplaza desde 120 €','Hace falta carné B'],
+      ['Ruta a caballo por la playa',A('https://www.yumping.com/multiaventura/equinos-sol-y-playa--e19704956','Equinos Sol y Playa (Vejer)'),'Precio no publicado','Rutas de 2,5 h hasta Zahora'],
+      ['Paintball (400 bolas)',A('https://www.yumping.com/ofertas/paintball/cadiz/despedida-de-paintball-en-cadiz-con-400-bolas--o45557','Paintball Cádiz (Chiclana)'),'Desde 25 € por persona','Última reseña de 2019: confirmar que sigue abierto'],
+      ['Conciertos en La Mina','Programación de agosto ('+A('https://www.laganzua.net/conciertos/conil-de-la-frontera','La Ganzúa')+')','Según concierto','Aún no hay nada anunciado para el 19–22 de agosto']
+    ]
+  };
+
+  /* comer y salir: tarjetas [título, html] */
+  const FOOD = {
+    tarifa:[
+      ['Cena de gala: El Campero (Barbate)','El templo del atún rojo. Carta unos 55 € por persona; menú degustación 98 € (Guía Repsol) o 145 € (Mapstr). Reservas: 956 43 23 00, '+A('https://www.restauranteelcampero.es/','restauranteelcampero.es')+'. <span class="nota">Horario de agosto no confirmado.</span>'],
+      ['Comer en Tarifa',A('https://gastroranking.es/r/restaurante-la-pescaderia_17569/','La Pescadería')+' (junto al puerto, todos los días, tel. 956 62 70 78), '+A('https://www.elespanol.com/cocinillas/restaurantes/20260702/restaurante-escondido-tarifa-comer-atun-almadraba-mirando-africa/1003744295049_0.html','El Mirlo')+' (Punta Paloma) y '+A('https://grupodanigarcia.com/en/tumbao-x-bibo-two-icons-of-tarifa-come-together-in-a-new-chapter/','Tumbao x BiBo')+' (grupos: grupos@grupodanigarcia.com). <span class="nota">Ninguno publica precio medio: llamar.</span>'],
+      ['Para salir','Discotecas: Mombassa, Balneario Beach Club, Café del Mar Tarifa Club, El Cateto y Bendito ('+A('https://www.salir.com/las-mejores-discotecas-de-tarifa-art-651.html','Salir.com, 2026')+'). Chiringuitos: Waikiki, Balneario, Dunna Playa ('+A('https://www.hola.com/viajes/20260721912698/mejores-chiringuitos-verano-2026-costa-brava-levante-tarifa/','Hola, 2026')+'). <span class="nota">Horarios y precios no publicados.</span>']
+    ],
+    cadiz:[
+      ['Cena de gala: El Faro de Cádiz','Menús de grupo para 8–40 personas, válidos hasta octubre de 2027: 51 € (con agua, refrescos, cerveza y vino), 68 € u 82 € (con cava). Copas aparte. San Félix 15, tel. 956 211 068. '+A('https://www.elfarodecadiz.com/restaurante-menu-grupos.php','Ver menús')+'.'],
+      ['Tapeo','Taberna Casa Manteca (La Viña, de pie), Freiduría Las Flores (cartuchos, para llevar) y Taberna La Sorpresa (pequeña; cierra los lunes). <span class="nota">Precios no publicados.</span>'],
+      ['Para salir','Punta San Felipe (Momart, Supersonic), Paseo Marítimo (Barra Sie7e, Posada de Babylonia) y El Pópulo (Habana Café hasta las 3:00) ('+A('https://www.barcelo.com/guia-turismo/es/espana/cadiz/que-ver/salir-de-fiesta-en-cadiz/','guía Barceló')+'). <span class="nota">Que sigan abiertos en 2027 y los precios de mesas, sin confirmar.</span>']
+    ],
+    conil:[
+      ['Cena de gala: Francisco Fontanilla','Salones privados de hasta 40 personas. Menús de grupo de 58, 59 o 64 € con bebida, o degustación de atún de 73 € ('+A('https://www.franciscofontanilla.com/menus-para-grupos/','menús de grupo')+'). Tel. 956 44 08 02, '+A('https://www.franciscofontanilla.com/reserva/','reserva online')+'. Cierra los martes. <span class="nota">Publicados como menús de Navidad: pedir el de agosto.</span>'],
+      ['Tapas de atún',A('https://www.elroqueo.com','El Roqueo')+' (tel. 956 440 205) y Bar Los Hermanos (C/ La Virgen; caña 2,20 €, media de atún 12 € según una reseña). <span class="nota">Teléfono de Los Hermanos sin confirmar; El Roqueo no publica precios.</span>'],
+      ['Para salir','Icaro (hasta las 7:00), La Luna, Vogue (viernes y sábado), La Cochera, Palo Palo y La Casa Inquieta en el centro; El Cortijo al aire libre en El Palmar hasta las 6:00 ('+A('https://www.salir.com/discotecas-en-conil-de-la-frontera-art-601.html','Salir.com, 2026')+'). <span class="nota">Precios de entrada y mesas no publicados.</span>']
+    ]
+  };
+
+  /* ---------- presupuesto ---------- */
+  const CATS = {aloj:{n:'Alojamiento',c:'var(--c1)'},trans:{n:'Furgonetas y gasóleo',c:'var(--c2)'},act:{n:'Actividades',c:'var(--c3)'},food:{n:'Comida y bebida',c:'var(--c4)'},party:{n:'Fiesta',c:'var(--c5)'},otros:{n:'Otros',c:'var(--c6)'}};
+  const LV = ['Ajustado','Equilibrado','Épico'];
+  const same = (v,det,url) => ({tarifa:{v,det,url},cadiz:{v,det,url},conil:{v,det,url}});
+  const DEM = 'https://demetrioyjavirentacar.com/alquiler/furgonetas/furgonetas-9-plazas/furgoneta-9-plazas/';
+  const ITEMS = [
+    {id:'vans',cat:'trans',mode:'g',label:'Alquiler de 3 furgonetas de 9 plazas',d:same([1300,1550,1900],['Seguro básico. Estimación: Demetrio no publica precios','Recogida el miércoles por la tarde. Estimación: pedir presupuesto','Versión larga y seguro sin franquicia. Estimación'],[DEM,DEM,DEM])},
+    {id:'fuel',cat:'trans',mode:'g',label:'Gasóleo (y peajes)',d:{
+      tarifa:{v:[670,670,670],det:Array(3).fill('≈1.160 km por furgoneta a 9 L/100 km y 1,64 €/L, más ≈156 € de peajes AP-46 y AP-7. Estimación'),url:Array(3).fill('https://www.elindependiente.com/espana/andalucia/2026/06/02/peaje-ap-7-malaga/amp/')},
+      cadiz:{v:[526,526,526],det:Array(3).fill('≈1.190 km por furgoneta a 9 L/100 km y 1,64 €/L, sin peajes. Estimación'),url:Array(3).fill('https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/fomento/Paginas/2019/301219-peajes.aspx')},
+      conil:{v:[554,554,554],det:Array(3).fill('≈1.250 km por furgoneta a 9 L/100 km y 1,64 €/L, sin peajes. Estimación'),url:Array(3).fill('https://www.vozpopuli.com/economia/energia/cuanto-cuesta-llenar-el-deposito-hoy-lunes-21-de-diciembre-la-gasolina-sube-a-1465-euros-el-litro-y-el-diesel-sube-a-1641.html')}}},
+    {id:'park',cat:'trans',mode:'g',label:'Aparcamiento',d:{
+      tarifa:{v:[30,30,30],det:Array(3).fill('Zona azul y Alameda a 1,20 €/h; algunos parkings gratis. Estimación'),url:Array(3).fill('https://www.salir.com/donde-aparcar-en-tarifa-629.html')},
+      cadiz:{v:[160,160,160],det:Array(3).fill('Parking Canalejas (2,1 m, 25,95 € las 24 h), 3 furgonetas 2 días'),url:Array(3).fill('https://interparking.es/en/find-parking/canalejas')},
+      conil:{v:[0,0,0],det:Array(3).fill('Parkings gratuitos (El Roqueo, recinto ferial)'),url:Array(3).fill('https://www.salir.com/donde-aparcar-en-conil-de-la-frontera-682.html')}}},
+    {id:'villa',cat:'aloj',mode:'g',label:'Casa para los 20, 3 noches',d:{
+      tarifa:{v:[1620,2760,6556],det:['Casa El Buda, Vejer: precio orientativo sin fecha','Finca Naveda, Barbate: precio orientativo sin fecha','Wild House Tarifa: precio de Airbnb para el 19–22 ago'],url:['https://www.escapadarural.com/casa-rural/cadiz/casa-el-buda','https://www.escapadarural.com/casa-rural/cadiz/finca-naveda','https://www.airbnb.es/rooms/34146512?adults=16&check_in=2027-08-19&check_out=2027-08-22&currency=EUR']},
+      cadiz:{v:[1500,2760,3700],det:['Casa Al-Andalus, Jerez: "desde", tarifa de agosto sin publicar','Casa rural en El Puerto: 2.070 € en Airbnb, pero exige 4 noches (≈2.760 €)','Villa de lujo en Jerez: 3.700 € en Airbnb, fechas por confirmar'],url:['https://www.sensacionrural.es/casas-rurales-en-cadiz/casa-al-andalus_39883','https://www.airbnb.es/rooms/39399146','https://www.airbnb.es/rooms/17620272']},
+      conil:{v:[1560,1740,1920],det:['Casas Rubio Puerta, Vejer: precio orientativo sin fecha','Finca El Estribo, Chiclana: precio orientativo sin fecha','Casas Villanueva, Roche: precio orientativo sin fecha'],url:['https://www.escapadarural.com/casa-rural/cadiz/casa-el-eucalipto','https://fincaelestribo.es','https://www.escapadarural.com/casa-rural/cadiz/casasvillanueva']}}},
+    {id:'taxi',cat:'trans',mode:'p',label:'Noches: taxis sueltos',d:same([15,15,20],Array(3).fill('Las furgonetas, con 3 conductores de guardia que no beben, rotando. Estimación'),Array(3).fill('https://www.boe.es/buscar/act.php?id=BOE-A-2003-23514'))},
+    {id:'boat',cat:'act',mode:'g',label:'Barco',d:{
+      tarifa:{v:[980,980,980],det:Array(3).fill('Avistamiento de cetáceos 2 h (desde 53,47 US$ por persona)'),url:Array(3).fill('https://www.civitatis.com/es/tarifa/avistamiento-cetaceos/')},
+      cadiz:{v:[470,1280,1800],det:['2 veleros privados 360 Sail (desde 235 € cada uno), bebida propia','2 veleros Funny Sailing (desde 640 € cada uno); barra libre a presupuesto','Catamarán privado Albarco: precio no publicado, estimación'],url:['https://www.yumping.com/ofertas/paseos-en-barco/cadiz/despedida-de-soltera-en-velero-bahia-cadiz-3-horas--o28666','https://www.yumping.com/paseos-en-barco/funny-sailing--e19703112','https://www.yumping.com/paseos-en-barco/albarco--e4494']},
+      conil:{v:[460,900,1280],det:['Catamarán Albarco desde Sancti Petri (desde 23 € por persona)','Barco desde el puerto de Conil con baño (desde ~49 US$ por persona)','2 veleros Funny Sailing (desde 640 € cada uno); barra libre a presupuesto'],url:['https://www.checkyeti.com/es/p/4557/albarco-cruceros-sancti-petri','https://www.civitatis.com/es/conil-de-la-frontera/paseo-barco-conil-frontera/','https://www.yumping.com/paseos-en-barco/funny-sailing--e19703112']}}},
+    {id:'adv',cat:'act',mode:'p',label:'Actividad del sábado',d:{
+      tarifa:{v:[20,45,90],det:['Paintball, 200 bolas (desde 20 €)','Ruta a caballo 90 min (desde 45 €)','Kitesurf 3 h (desde 90 €)'],url:['https://www.yumping.com/ofertas/paintball/cadiz/partida-de-paintball-en-tarifa-con-100-bolas--o43704','https://www.yumping.com/ofertas/rutas-a-caballo/cadiz/ruta-ecuestre-por-las-playas-de-tarifa-90-min--o43840','https://www.yumping.com/ofertas/kitesurf/cadiz/curso-de-kitesurf-de-3-horas-en-tarifa--o19983']},
+      cadiz:{v:[25,62,90],det:['Paintball en Chiclana (desde 25 €; confirmar que sigue abierto)','Karting en Jerez (desde 62 €)','Karting + visita a bodega Osborne (desde 62 € + ~28 US$)'],url:['https://www.yumping.com/ofertas/paintball/cadiz/despedida-de-paintball-en-cadiz-con-400-bolas--o45557','https://www.yumping.com/ofertas/karting/cadiz/gran-premio-de-karting-en-jerez-de-la-frontera-30m--o29962','https://www.civitatis.com/es/el-puerto-de-santa-maria/visita-bodegas-osborne/']},
+      conil:{v:[35,60,90],det:['Surf en El Palmar, 2 h (35 €)','Quads biplaza 90 min (desde 120 € el quad)','Quad individual 90 min (desde 90 €)'],url:['https://www.escueladesurf9pies.com/en/courses-rentals/prices','https://www.yumping.com/quads/quads-cadiz--e19784896','https://www.yumping.com/quads/quads-cadiz--e19784896']}}},
+    {id:'super',cat:'food',mode:'p',label:'Compra para la casa',d:same([55,65,80],['Desayunos, agua, bebida y barbacoa del jueves. Estimación','Lo mismo con mejor carne y bebida. Estimación','Compra premium. Estimación'],Array(3).fill('https://tienda.mercadona.es'))},
+    {id:'rest',cat:'food',mode:'p',label:'Restaurantes (vie, sáb, dom)',d:{
+      tarifa:{v:[100,130,190],det:['Comidas sencillas y cena en Tarifa. Estimación: precios no publicados','Cena de gala en El Campero a la carta (≈55 €) y resto. Estimación','Menú degustación de atún en El Campero (98–145 €) y resto. Estimación'],url:Array(3).fill('https://www.restauranteelcampero.es/')},
+      cadiz:{v:[100,120,140],det:['Cena de gala El Faro, menú de 51 €, y tapeo','Cena de gala El Faro, menú de 68 €, y tapeo','Cena de gala El Faro, menú de 82 €, y tapeo'],url:Array(3).fill('https://www.elfarodecadiz.com/restaurante-menu-grupos.php')},
+      conil:{v:[105,115,125],det:['Cena de gala Francisco Fontanilla, menú de 58 €, y tapas','Cena de gala Francisco Fontanilla, menú de 64 €, y tapas','Degustación de atún en Francisco Fontanilla (73 €) y tapas'],url:Array(3).fill('https://www.franciscofontanilla.com/menus-para-grupos/')}}},
+    {id:'drinks',cat:'party',mode:'p',label:'Copas y entradas (3 noches)',d:same([70,90,120],['Bares, sin discoteca de pago. Estimación','Bares y entradas de discoteca. Estimación: precios no publicados','Bares, discoteca y mesa reservada. Estimación: precios de mesa no publicados'],Array(3).fill(''))},
+    {id:'kit',cat:'otros',mode:'p',label:'Kit: camisetas, disfraz, trofeo, libro',d:same([10,15,20],['Camisetas (7,34 €) y disfraz','Camisetas, disfraz y trofeo (desde 2,99 €)','Todo y libro de cartas encuadernado'],Array(3).fill('https://www.crealo.es/camisetas-personalizadas/20822-camiseta-personalizada-especial-despedidas-de-solteroa.html'))},
+    {id:'ins',cat:'otros',mode:'p',own:true,label:'Seguro de viaje con cancelación',d:same([15,20,25],['Cancelación básica (desde 12,03 €)','Cancelación y asistencia','Cancelación y asistencia premium'],Array(3).fill('https://heymondo.es/seguro-cancelacion-viaje/'))}
+  ];
+
+  const DESTS = ['tarifa','cadiz','conil'];
+  const initLv = () => Object.fromEntries(ITEMS.map(i=>[i.id,1]));
+  const state = {dest:'conil', pax:20, cont:5, invite:true, lv:initLv()};
+  const saved = store.get('calc2');
+  if(saved&&typeof saved==='object'){ if(DESTS.includes(saved.dest)) state.dest=saved.dest; ['pax','cont'].forEach(k=>{if(Number.isFinite(saved[k]))state[k]=saved[k]}); if(typeof saved.invite==='boolean')state.invite=saved.invite; if(saved.lv&&typeof saved.lv==='object')ITEMS.forEach(i=>{if([0,1,2].includes(saved.lv[i.id]))state.lv[i.id]=saved.lv[i.id]}); }
+  const h0 = location.hash.slice(1); if(DESTS.includes(h0)) state.dest=h0;
+
+  function budget(s,dest){
+    dest=dest||s.dest;
+    const N=s.pax, payers=s.invite?N-1:N, c=s.cont/100;
+    const byCat={}; Object.keys(CATS).forEach(k=>byCat[k]=0);
+    let bote=0, ownPP=0; const perItem={};
+    ITEMS.forEach(it=>{
+      const v=it.d[dest].v[s.lv[it.id]];
+      if(it.own){ ownPP+=v; perItem[it.id]=v+(s.invite?v/payers:0); byCat[it.cat]+=perItem[it.id]; if(s.invite) bote+=v; return; }
+      const g = it.mode==='g'? v : v*N;
+      bote+=g; perItem[it.id]=g/payers; byCat[it.cat]+=g/payers;
+    });
+    const contAmt=bote*c; bote+=contAmt; byCat.otros+=contAmt/payers;
+    const botePP=bote/payers;
+    return {N,payers,bote,botePP,ownPP,pp:botePP+ownPP,byCat,perItem,contPP:contAmt/payers};
+  }
+  try{DESTS.forEach(d=>[0,1,2].forEach(l=>console.debug(d,LV[l],Math.round(budget({pax:20,cont:5,invite:true,lv:Object.fromEntries(ITEMS.map(i=>[i.id,l]))},d).pp))))}catch(e){}
+
+  const LO=800, HI=1500, GMIN=500, GMAX=1700;
+  const pos = v => Math.max(0,Math.min(100,(v-GMIN)/(GMAX-GMIN)*100));
+  $('#g-band').style.left=pos(LO)+'%'; $('#g-band').style.width=(pos(HI)-pos(LO))+'%';
+  $('#g-ticks').innerHTML=[500,800,1000,1200,1500,1700].map(v=>`<span style="left:${pos(v)}%">${v}</span>`).join('');
+
+  $('#items tbody').innerHTML = ITEMS.map(it=>`<tr><td><div class="lbl"><span class="dot" style="background:${CATS[it.cat].c}"></span>${it.label}</div><div class="det" id="det-${it.id}"></div><span id="lnk-${it.id}"></span></td>
     <td><select id="lv-${it.id}" aria-label="Nivel: ${it.label}">${LV.map((l,i)=>`<option value="${i}">${l}</option>`).join('')}</select></td>
     <td class="amt" id="amt-${it.id}"></td></tr>`).join('') +
     `<tr><td><div class="lbl">Fondo de imprevistos</div><div class="det">Sobre el bote común</div></td><td></td><td class="amt" id="amt-cont"></td></tr>`;
   ITEMS.forEach(it=>$('#lv-'+it.id).addEventListener('change',e=>{state.lv[it.id]=+e.target.value;calc()}));
-
   document.querySelectorAll('.preset').forEach(b=>b.addEventListener('click',()=>{const l=+b.dataset.level;ITEMS.forEach(i=>state.lv[i.id]=l);calc()}));
   $('#pax').addEventListener('input',e=>{state.pax=+e.target.value;calc()});
   $('#cont').addEventListener('input',e=>{state.cont=+e.target.value;calc()});
   $('#invite').addEventListener('change',e=>{state.invite=e.target.checked;calc()});
 
-  // pure budget function
-  function budget(s){
-    const N=s.pax, payers=s.invite?N-1:N, c=s.cont/100;
-    const byCat={}; Object.keys(CATS).forEach(k=>byCat[k]=0);
-    let bote=0, ownPP=s.flight; const perItem={};
-    ITEMS.forEach(it=>{
-      const v=it.v[s.lv[it.id]];
-      if(it.own){ ownPP+=v; const andres=s.invite?v/payers:0; perItem[it.id]=v+andres; byCat[it.cat]+=v; if(s.invite) bote+=v; return;}
-      const groupCost = it.mode==='g'? v : v*N;
-      bote+=groupCost; perItem[it.id]=groupCost/payers; byCat[it.cat]+=groupCost/payers;
-    });
-    if(s.invite) bote+=s.flight;
-    byCat.trans+=s.flight + (s.invite? s.flight/payers:0);
-    perItem.flight = s.flight + (s.invite? s.flight/payers:0);
-    const contAmt = bote*c; bote+=contAmt;
-    byCat.otros+=contAmt/payers;
-    const botePP=bote/payers;
-    // own items of payers are bought individually; Andrés' own items (if invited) are paid from the bote
-    const pp = botePP + ownPP;
-    return {N,payers,bote,botePP,ownPP,pp,byCat,perItem,contPP:contAmt/payers};
-  }
-  // quick sanity of the three presets (console only)
-  try{[0,1,2].forEach(l=>{const s={...state,pax:20,flight:0,cont:5,invite:true,lv:Object.fromEntries(ITEMS.map(i=>[i.id,l]))};console.debug(LV[l],Math.round(budget(s).pp))})}catch(e){}
-
-  const LO=800, HI=1500, GMIN=600, GMAX=1800;
-  const pos = v => Math.max(0,Math.min(100,(v-GMIN)/(GMAX-GMIN)*100));
-  $('#g-band').style.left=pos(LO)+'%'; $('#g-band').style.width=(pos(HI)-pos(LO))+'%';
-  $('#g-ticks').innerHTML=[600,800,1000,1200,1500,1800].map(v=>`<span style="left:${pos(v)}%">${v}</span>`).join('');
-
   function paySchedule(botePP){
-    const p1=Math.min(200,botePP), rest=botePP-p1, p2=Math.round(rest*0.45);
-    return [{n:1,when:'Antes del 30 nov 2026',what:'Señal: reserva de la villa',amt:p1},{n:2,when:'Antes del 28 feb 2027',what:'Barco, actividad, traslados',amt:p2},{n:3,when:'Antes del 30 jun 2027',what:'Resto: cena, fiesta, súper, imprevistos',amt:rest-p2}];
+    const p1=Math.min(150,botePP), rest=botePP-p1, p2=Math.round(rest*0.5);
+    return [{n:1,when:'Antes del 31 ene 2027',what:'Señal: reserva de la casa',amt:p1},{n:2,when:'Antes del 30 abr 2027',what:'Furgonetas, barco y actividad',amt:p2},{n:3,when:'Antes del 30 jun 2027',what:'Resto: cenas, fiesta, compra e imprevistos',amt:rest-p2}];
   }
-  let lastPays=[200,0,0];
-  function calc(fromFlightInput){
+  let lastPays=[150,0,0];
+  function calc(){
+    const d=state.dest;
     $('#pax').value=state.pax; $('#pax-v').textContent=state.pax;
     $('#cont').value=state.cont; $('#cont-v').textContent=state.cont+' %';
     $('#invite').checked=state.invite;
-    const lvls=new Set(ITEMS.map(i=>state.lv[i.id]));
-    document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed', lvls.size===1 && lvls.has(+b.dataset.level)));
+    const lv=new Set(ITEMS.map(i=>state.lv[i.id]));
+    document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed',lv.size===1&&lv.has(+b.dataset.level)));
     const r=budget(state);
-    ITEMS.forEach(it=>{$('#lv-'+it.id).value=state.lv[it.id];$('#det-'+it.id).textContent=it.det[state.lv[it.id]]+(it.mode==='g'?` · ${eur(it.v[state.lv[it.id]])} el grupo`:'');$('#amt-'+it.id).textContent=eur(r.perItem[it.id])});
+    ITEMS.forEach(it=>{const x=it.d[d], l=state.lv[it.id], v=x.v[l];
+      $('#lv-'+it.id).value=l;
+      const det=x.det[l]+(it.mode==='g'?` · ${eur(v)} el grupo`:` · ${eur(v)} por persona`);
+      $('#det-'+it.id).textContent=det;
+      $('#det-'+it.id).classList.toggle('is-est',/Estimación|orientativo|no publicado|por confirmar|exige|"desde"/i.test(det));
+      $('#lnk-'+it.id).innerHTML=x.url[l]?`<a class="rlink" href="${x.url[l]}" target="_blank" rel="noopener">Ver fuente ↗</a>`:'';
+      $('#amt-'+it.id).textContent=eur(r.perItem[it.id]);
+    });
     $('#amt-cont').textContent=eur(r.contPP);
     $('#r-pp').textContent=eur(r.pp);
     const st=$('#r-status');
     if(r.pp>HI){st.className='status hi';st.textContent=`${eur(r.pp-HI)} por encima del máximo`}
-    else if(r.pp<LO){st.className='status lo';st.textContent='Por debajo del rango: hay margen para mejorar'}
+    else if(r.pp<LO){st.className='status lo';st.textContent='Por debajo de 800 €: hay margen para mejorar'}
     else{st.className='status ok';st.textContent='Dentro del rango 800–1.500 €'}
     $('#g-mark').style.left=pos(r.pp)+'%';
     const cats=Object.entries(r.byCat).filter(([,v])=>v>0.5);
@@ -645,86 +806,144 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     const html=ps.map(p=>`<div class="pay"><span class="n">${p.n}</span><span><b>${p.what}</b><br><small class="muted">${p.when}</small></span><b class="num">${eur(p.amt)}</b></div>`).join('');
     $('#r-pays').innerHTML=html; $('#pays-2').innerHTML=html;
     $('#f-pax').textContent=`${state.pax} personas`;
-    $('#f-pp').textContent='~'+eur(r.pp);
-    store.set('calc',{...state,v:3});
+    const eq=budget({...state,lv:Object.fromEntries(ITEMS.map(i=>[i.id,1]))});
+    $('#f-pp').textContent='~'+eur(eq.pp);
+    renderCompare();
+    store.set('calc2',state);
     renderStats();
   }
 
+  function renderCompare(){
+    $('#compare').innerHTML=DESTS.map(d=>{const r=budget(state,d), R=ROUTES[d], C=COMPARE[d];
+      return `<div class="card cmp${d===state.dest?' pick':''}">${d==='conil'?'<span class="badge">Recomendado</span>':''}<h3>${DN[d]}</h3>
+      <div class="cmp-pp"><b class="num">${eur(r.pp)}</b><small>por persona con tu plan</small></div>
+      <p class="muted">${R.km} · ${R.t} desde Totana</p>
+      <ul class="checks">${C.pro.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <ul class="cons">${C.con.map(x=>`<li>${x}</li>`).join('')}</ul>
+      <button class="btn${d===state.dest?'':' ghost'}" type="button" data-go="${d}">${d===state.dest?'Destino elegido':'Ver '+DN[d]}</button></div>`}).join('');
+    document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>{setDest(b.dataset.go);document.getElementById('plan').scrollIntoView({behavior:'smooth'})}));
+  }
+
+  /* ---------- render destino ---------- */
+  let curDay=0;
+  function renderDest(){
+    const d=state.dest, R=ROUTES[d];
+    document.querySelectorAll('.dest button').forEach(b=>b.setAttribute('aria-selected',b.dataset.d===d));
+    $('#f-km').textContent=`${R.km} · ${R.t}`; $('#f-route').textContent=`Totana → ${DN[d]}, sin paradas`;
+    $('#plan-eyebrow').textContent=`Itinerario · ${DN[d]}`;
+    $('#budget-title').textContent=`Presupuesto · ${DN[d]}`;
+    $('#aloj-eyebrow').textContent=`Alojamiento · ${DN[d]} · 3 noches`;
+    $('#act-title').textContent=`Actividades en ${DN[d]}`;
+    $('#food-title').textContent=`Dónde comer y salir en ${DN[d]}`;
+    const tagH={book:'<span class="tag book">reservar</span>',star:'<span class="tag star">momento clave</span>'};
+    $('#days').innerHTML=DAYS[d].map((day,i)=>`<div class="day" id="d-${i}" role="tabpanel" aria-labelledby="t-${i}"${i===curDay?'':' hidden'}><ol class="timeline">${day.map(([t,h,p,tags])=>`<li><time>${t}</time><div><h3>${h} ${tags.map(x=>tagH[x]).join(' ')}</h3>${p?`<p>${p}</p>`:''}</div></li>`).join('')}</ol>${i===0?`<aside class="aside"><h3>Tener en cuenta</h3><ul>${ASIDE[d].map(x=>`<li>${x}</li>`).join('')}</ul></aside>`:'<aside class="aside"><h3>Conductores de guardia</h3><ul><li>Cada noche, 3 conductores que no beben (uno por furgoneta), por turnos entre los que pueden conducir.</li><li>El sábado, los conductores del domingo tampoco beben.</li></ul></aside>'}</div>`).join('');
+    $('#aloj-intro').textContent=ALOJ[d].intro;
+    const stTxt={ok:'Precio publicado',presu:'Pedir presupuesto',est:'Precio orientativo',info:'Información'}, stCls={ok:'voy',presu:'quizas',est:'est',info:'info'};
+    $('#aloj').innerHTML=ALOJ[d].list.map(([n,where,cap,pool,price,st,url,note,trip],i)=>`<div class="card${i===0?' pick':''}">${i===0?'<span class="badge">Mejor opción</span>':''}<h3>${n}</h3><p class="muted">${where}</p><p class="trip">Desde Totana en furgoneta: <b class="num">${trip}</b> sin paradas</p><ul><li>${cap}</li><li>Piscina: ${pool}</li></ul><p><b class="num">${price}</b> <span class="pill ${stCls[st]}">${stTxt[st]}</span></p><p class="${st==='ok'?'muted':'nota'}">${note}</p><p>${A(url,'Ver alojamiento ↗')}</p></div>`).join('');
+    $('#acts').innerHTML=ACTS[d].map(([a,w,p,n])=>`<tr><td><b>${a}</b></td><td>${w}</td><td>${p}</td><td class="${/no publicado|No verificado|no verificado|confirmar|presupuesto|no aclara/i.test(n+p)?'nota-c':'muted'}">${n}</td></tr>`).join('');
+    $('#food').innerHTML=FOOD[d].map(([t,h])=>`<div class="card"><h3>${t}</h3><p>${h}</p></div>`).join('');
+    $('#routes').innerHTML=DESTS.map(x=>`<tr${x===d?' class="hl"':''}><td><b>${DN[x]}</b></td><td class="num">${ROUTES[x].km}</td><td class="num">${ROUTES[x].t}</td><td>${ROUTES[x].route}</td><td>${ROUTES[x].toll}</td></tr>`).join('');
+    renderRes();
+  }
+  function setDest(d){ if(!DESTS.includes(d))return; state.dest=d; try{history.replaceState(null,'','#'+d)}catch(e){} renderDest(); calc(); }
+  document.querySelectorAll('.dest button').forEach(b=>b.addEventListener('click',()=>setDest(b.dataset.d)));
+  addEventListener('hashchange',()=>{const h=location.hash.slice(1); if(DESTS.includes(h)&&h!==state.dest) setDest(h)});
+
+  const tabs=[...document.querySelectorAll('.daybtn')];
+  const showDay=i=>{curDay=i;tabs.forEach((t,j)=>{t.setAttribute('aria-selected',j===i);const p=document.getElementById('d-'+j);if(p)p.hidden=j!==i})};
+  tabs.forEach((t,i)=>{t.addEventListener('click',()=>showDay(i));t.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){const n=(i+(e.key==='ArrowRight'?1:3))%4;showDay(n);tabs[n].focus()}})});
+
   /* ---------- reservas ---------- */
+  const ALL=['tarifa','cadiz','conil'], CC=['cadiz','conil'];
   const RES=[
-    ['Transporte','Autocar con conductor','Autocares Belmonte (Cartagena), formulario de presupuesto','https://www.autocaresbelmonte.com/presupuesto/','Autocares de 16 a 71 plazas; viajes internacionales','presu'],
-    ['Transporte','Autocar con conductor','Autocares Águilas, contacto','https://www.autocaresaguilas.com/contact-us/','22 a 69 plazas; tel. 968 44 80 84','presu'],
-    ['Transporte','Autocar con conductor','Autocares Martínez (Totana)','https://www.bodas.net/autobuses/autocares-martinez--e43262','Autobuses de 26 y 38 plazas; confirmar si van a Portugal','presu'],
-    ['Transporte','Referencia de precio de autocar','Tarifa pública Universidad de Granada 2024','https://scgp.ugr.es/pages/circulares/2024/circular1aclaracionessobreelcontratodeautobusesconconductorugr/!','490 €/día con 300 km; 1,14 €/km extra; dieta 114 €/noche','info'],
-    ['Transporte','Furgoneta de 9 plazas','Comparador Kayak, Alicante','https://www.kayak.es/Alicante-alquiler-furgonetas-9-pasajeros.20171.9-lcv.ksp','Media 68–77 €/día; julio 106 €/día (agosto no publicado)','ok'],
-    ['Transporte','Furgoneta de 9 plazas','Comparador Kayak, Murcia','https://www.kayak.es/Murcia-alquiler-furgonetas-9-pasajeros.23074.9-lcv.ksp','Media 117–128 €/día; julio 151 €/día (agosto no publicado)','ok'],
-    ['Transporte','Paso a Portugal con furgoneta','Centauro, condiciones generales (PDF, apdo. 22)','https://cdn.centauro.net/web/condiciones_en_3ee9c58e22.pdf','14 €/día (3–12 días, máx. 168 €); sin cobertura, 200 € de penalización (jun–oct)','ok'],
-    ['Transporte','Paso a Portugal con furgoneta','Enterprise, cruce de fronteras','https://www.enterprise.com/en/car-rental-faqs/spain-general/crossing-borders.html','55 € por alquiler','ok'],
-    ['Transporte','Peajes A22','Postal do Algarve','https://postal.pt/algarve/infraestruturas-de-portugal-garante-que-a22-esta-isenta-de-portagens-desde-janeiro','Sin peaje desde el 1 de enero de 2025','info'],
-    ['Alojamiento','Buscar villa para el 19–22 ago 2027','Airbnb, 20 adultos y fechas ya puestas','https://www.airbnb.com/s/Albufeira--Portugal/homes?adults=20&checkin=2027-08-19&checkout=2027-08-22&currency=EUR','29 casas al consultarlo (aparecer no garantiza que admitan 20)','ok'],
-    ['Alojamiento','Exclusive Algarve Retreat for Groups, Porches (≈20 km de Albufeira)','10 dorm., 30 camas, hasta 40 huéspedes, 2 piscinas; acepta despedidas. Licencia 113519/AL','https://www.airbnb.com/rooms/47473180','6.425 € las 3 noches del 19–22 ago 2027','ok'],
-    ['Alojamiento','Sea View Villa, junto al casco antiguo','7 dorm., 12 camas, hasta 20 huéspedes; piscina sin confirmar. Licencia 155038/AL','https://www.airbnb.com/rooms/1329768186009476592','4.471 € las 3 noches del 19–22 ago 2027','ok'],
-    ['Alojamiento','Villa dos Sonhos, Albufeira','10 dorm., piscina; máx. 19 huéspedes y no admite fiestas. Licencia 152934/AL','https://www.airbnb.com/rooms/1051263695583795308','5.565 € las 3 noches del 19–22 ago 2027','ok'],
-    ['Alojamiento','Villa Alba V7, Santa Eulália','7 dorm., 18 camas, piscina climatizada; capacidad sin indicar, no admite fiestas','https://www.airbnb.com/rooms/617243319631648949','8.076 € las 3 noches del 19–22 ago 2027','ok'],
-    ['Alojamiento','Villa Ania (reservar fuera de Airbnb)','7 dorm., 23 camas, piscina y jacuzzi; en Airbnb solo 16, en directo hasta 31','https://www.airbnb.com/rooms/1183855734445880727','8.742 € en Airbnb para 16; precio directo a pedir','presu'],
-    ['Alojamiento','Villa Garden, Albufeira','11 dorm., 22 plazas, piscina; acepta despedidas (Portugal Rocks)','https://portugalrocks.com/stag-hen/hotel/casa-garden-villa-albufeira','Sin precio publicado; WhatsApp +351 927 441 886','presu'],
-    ['Alojamiento','Villa Tres y Villa Bella (Clickstay)','Admiten despedidas, pero exigen 5 noches mínimo en julio y agosto de 2027','https://www.clickstay.com/p/75765','No sirven para 3 noches','info'],
-    ['Alojamiento','Comprobar licencia de la villa','Registo Nacional de Turismo','https://rnt.turismodeportugal.pt/RNT/_default.aspx','Búsqueda por número AL','info'],
-    ['Alojamiento','Tasa turística','Postal do Algarve','https://postal.pt/nacional/esta-cidade-algarvia-ja-comecou-a-cobrar-taxa-turistica-mas-existem-isencoes/','2 € por persona y noche, abril–octubre','ok'],
-    ['Actividades','Barco privado con barra libre','Private Boat Party, Albufeira Stag Do','https://albufeirastagdo.com/party/private-boat-party/','Desde 80 € por persona, 3 h, máx. 20, traslado incluido; confirmar que es privado','ok'],
-    ['Actividades','Barco con barbacoa (épico)','Private BBQ Boat Party, desde Vilamoura','https://albufeirastagdo.com/party/private-bbq-boat-party/','Desde 120 € por persona, 5 h, máx. 20 personas','ok'],
-    ['Actividades','Catamarán privado sin bebida','Seasiren, Marina de Portimão (CheckYeti)','https://www.checkyeti.com/en/d/1452/24770','750 € el barco, 3 h, hasta 28 personas (precio de otoño 2026; agosto a cotizar)','presu'],
-    ['Actividades','Catamarán grande privado','Catamarán Custom 16, Marina de Albufeira (Sailo)','https://www.sailo.com/boats/Albufeira_Portugal/Motor/rental_boat_87538/?duration=4','1.750 € por 3 h, hasta 90 personas','ok'],
-    ['Actividades','Tour compartido a Benagil (ajustado)','Albufeira Stag Do','https://albufeirastagdo.com/activities/benagil-cave-tour/','Desde 45 € por persona, 3 h','ok'],
-    ['Actividades','Normas de Benagil','Tomorrow Algarve (aviso de la Autoridade Marítima, 2024)','https://tomorrowalgarve.com/agoust-2024-new-navigation-rules-for-benagil-caves-limit-access-and-ensure-greater-safety/','Límite de barcos y de tiempo dentro; prohibido desembarcar; nado restringido','info'],
-    ['Actividades','Buggies','Algarve Moments','https://algarvemoments.pt/en/quad-buggy-tours/','Buggy 1 h 30 desde 132 €; 3 h desde 198 € (por buggy de 2)','ok'],
-    ['Actividades','Buggies (grupos)','Magnibravura, Albufeira','https://magnibravura.com/','Buggy de 4 plazas 1 h 30: 165 €; 3 h: 210 €','ok'],
-    ['Actividades','Paintball','Albufeira Stag Do','https://albufeirastagdo.com/activities/paintball/','Desde 45 € por persona, 100 bolas','ok'],
-    ['Actividades','Motos de agua','Vilamoura Watersports (Manawa)','https://www.manawa.com/en-GB/activity/portugal/vilamoura/jet-skiing/jet-ski-rentals-in-vilamoura-near-albufeira/5113','85 € por 30 min, 1 persona por moto','ok'],
-    ['Actividades','Surf en Galé','Surf 4 Fun Albufeira (CheckYeti)','https://www.checkyeti.com/en/d/2883/22343','40 € por persona, 2 h','ok'],
-    ['Comer y salir','Pollo piri-piri (domingo)','Restaurante Ramires, Guia','https://restauranteramires.com','15–20 €; sin reservas en julio y agosto','ok'],
-    ['Comer y salir','Cena de pescado (viernes)','Restaurante Sueste, Ferragudo','https://restaurantesueste.com','Reservas: sueste.bookings@gmail.com; precio por confirmar','presu'],
-    ['Comer y salir','Cena de pescado (alternativa)','A Ruína, Albufeira','https://restaurante-ruina.com/reservation.php','30–50 $ por persona; cierra los lunes','ok'],
-    ['Comer y salir','Cena de gala económica','La Bodega, rodízio, Oura','https://labodega.dineup.pt/index.html','Precio no publicado; tel. +351 960 288 232','presu'],
-    ['Comer y salir','Cena de gala con vino','Rodízio para despedidas, Funktion Events','https://www.funktionevents.co.uk/stag-do/portugal/albufeira/brazilian-rodizio-meal','57 £ por persona, con media botella de vino','ok'],
-    ['Comer y salir','Cena de gala para grupos','Celeiro, AP Adriana Beach Resort','https://ap-hotelsresorts.com/adriana/places-for-corporate-events','Exclusivo para grupos; groups@ap-hotelsresorts.com','presu'],
-    ['Comer y salir','Chef privado en la villa','Basil Algarve (Take a Chef)','https://www.takeachef.com/en-pt/chef/basil-algarve','92 € por persona','ok'],
-    ['Comer y salir','Compra a domicilio','Apolónia (tienda en Galé; zona de reparto por código postal)','https://www.apolonia.com/','Pedido mínimo 75 €; envío gratis desde 125 €','ok'],
-    ['Comer y salir','Discoteca con mesa VIP','Libertos Club','https://www.libertosclub.com','Reserva de mesa en la web; precio y noches de apertura no publicados','presu'],
-    ['Comer y salir','Discoteca','Kiss Disco Club (Xceed)','https://xceed.me/ca/albufeira/club/kiss-disco-club','Temporada de verano (según guías); confirmar la noche','info'],
-    ['Comer y salir','Taxis','Tarifas de taxi en Albufeira 2026','https://www.taxi-calculator.com/taxi-rate-albufeira/1211','Noche: 3,90 € + 1,22 €/km','ok'],
-    ['Comer y salir','Normas de conducta','Código de Comportamentos (Observador)','https://observador.pt/2025/06/24/codigo-de-comportamentos-de-albufeira-entra-esta-terca-feira-em-vigor/','Multas de 300–1.500 €','info'],
-    ['Extras','Fotógrafo para despedidas','The Photo Experiences (Pelago)','https://www.pelago.com/en-GB/activity/pupma43hx-hire-photographer-professional-photo-shoot-algarve-faro/','Desde 440,88 £ por 2 h; confirmar desplazamiento a Albufeira','ok'],
-    ['Extras','DJ','DJ Andjo, Loulé (casamentos.pt)','https://www.casamentos.pt/musica-casamento/dj-andjo--e167499','450–700 €; se reserva con 6–12 meses','ok'],
-    ['Extras','Camisetas personalizadas','Crealo.es','https://www.crealo.es/camisetas-personalizadas/20822-camiseta-personalizada-especial-despedidas-de-solteroa.html','7,34 € por unidad para 20 unidades','ok'],
-    ['Extras','Camisetas (alternativa)','El Genio de la Lámpara','https://elgeniodelalampara.com/camisetas-despedida-soltero-soltera/','13 € por unidad; 20 % con el cupón GRUPOS','ok'],
-    ['Extras','Trofeo grabado','MaxiTrofeo','https://www.maxitrofeo.com/trofeos-personalizados','Desde 2,99 €; grabado a confirmar','ok'],
-    ['Extras','Seguro de cancelación','Heymondo','https://heymondo.es/seguro-cancelacion-viaje/','Desde 12,03 €; estándar en los 7 días tras reservar, Premium en cualquier momento','ok'],
-    ['Extras','Tarjeta Sanitaria Europea','Sede de la Seguridad Social','https://sede.seg-social.gob.es/wps/portal/sede/sede/Ciudadanos/asistencia+sanitaria/06asistencia+sanitaria','Gratis','info'],
-    ['Extras','Cuentas del bote','Tricount','https://www.tricount.com/es','Gratis','info'],
-    ['Extras','Festivos 2027 en Murcia','BORM nº 171, 27-07-2026','https://www.borm.es/services/anuncio/844400/pdf','Ningún festivo del 19 al 23 de agosto; Totana: 7 ene y 10 dic','info'],
+    [ALL,'Furgonetas','Alquiler de 3 furgonetas de 9 plazas','Demetrio y Javi Rent A Car, Totana · 628 061 581 · info@demetrioyjavirentacar.com',DEM,'Precio no publicado: pedir presupuesto (km ilimitados, fianza, recogida el miércoles, devolución el lunes)','presu'],
+    [ALL,'Furgonetas','Tarifas de Demetrio y Javi','Demetrio y Javi Rent A Car','https://demetrioyjavirentacar.com/tarifas/','Solo publica precios de limusinas; furgonetas por teléfono, WhatsApp o email','info'],
+    [ALL,'Furgonetas','Alternativa en Murcia','Furgonetas Demetrio (Sangonera) · 968 952 222','https://furgonetasdemetrio.com/producto/pasajeros-9-plazas/','Precio no publicado: calculadora de presupuesto en la web. Es otra empresa, con sede en Elche','presu'],
+    [ALL,'Furgonetas','Alternativa en Lorca','Enterprise Lorca · 868 99 29 00','https://www.enterprise.com/es/alquiler-de-autos/oficinas/espana/lorca-ruiz-re-correduria-e5p4.html','Fianza de 400 € en furgonetas grandes; cierra viernes y domingo; 9 plazas sin confirmar','info'],
+    [ALL,'Furgonetas','Precio de referencia','Kayak, furgonetas en Murcia','https://www.kayak.es/Alquileres-Furgoneta-Murcia.23074.cva.ksp','Media 77–82 €/día; julio ≈91 €/día; agosto no publicado','ok'],
+    [ALL,'Furgonetas','Permiso B para 9 plazas','BOE, Reglamento General de Conductores, art. 4','https://www.boe.es/buscar/act.php?id=BOE-A-2009-9481','Conductor + 8 pasajeros, hasta 3.500 kg','info'],
+    [ALL,'Furgonetas','Maletero de una 9 plazas','km77, Renault Trafic Combi corta','https://www.km77.com/coches/renault/trafic/2021/corto/estandar/trafic-combi-corto-blue-dci-150/datos','≈550 L y 1,97 m de alto: pedir versión larga','info'],
+    [ALL,'Furgonetas','Precio del gasóleo','Vozpópuli (Geoportal MITECO, 21-12-2026)','https://www.vozpopuli.com/economia/energia/cuanto-cuesta-llenar-el-deposito-hoy-lunes-21-de-diciembre-la-gasolina-sube-a-1465-euros-el-litro-y-el-diesel-sube-a-1641.html','1,641 €/L en España; 1,615 €/L en Murcia','ok'],
+    [CC,'Furgonetas','AP-4 sin peaje','La Moncloa','https://www.lamoncloa.gob.es/serviciosdeprensa/notasprensa/fomento/Paginas/2019/301219-peajes.aspx','Gratuita desde el 1 de enero de 2020','info'],
+    [['tarifa'],'Furgonetas','Peaje AP-7 Málaga–Guadiaro','El Independiente (temporada alta 2026)','https://www.elindependiente.com/espana/andalucia/2026/06/02/peaje-ap-7-malaga/amp/','19,55 € el trayecto completo; sube en enero de 2027. AP-46 ≈6–6,60 € (no verificado)','ok'],
+    [['tarifa'],'Furgonetas','Aparcar en Tarifa','Salir.com (2024)','https://www.salir.com/donde-aparcar-en-tarifa-629.html','Zona azul 1,20 €/h; furgonetas prohibidas en el parking de Los Lances','info'],
+    [['cadiz'],'Furgonetas','Parking para furgonetas','Interparking Canalejas','https://interparking.es/en/find-parking/canalejas','2,1 m de altura; 25,95 € las 24 h (21,95 € con su app)','ok'],
+    [['cadiz'],'Furgonetas','Zona de bajas emisiones','Motor16','https://www.motor16.com/las-ultimas-noticias/zbe-cadiz-vigor-sin-multas/','Casco histórico: vehículos de fuera necesitan permiso previo; multa de unos 200 €','info'],
+    [['conil'],'Furgonetas','Aparcar en Conil','Salir.com','https://www.salir.com/donde-aparcar-en-conil-de-la-frontera-682.html','Gratis en El Roqueo y el recinto ferial (viernes por la mañana, mercadillo)','info'],
+
+    [['tarifa'],'Alojamiento','Casa El Buda (Vejer)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/casa-el-buda','≈27 € por persona y noche, orientativo sin fecha: pedir presupuesto','est'],
+    [['tarifa'],'Alojamiento','Finca Naveda (Barbate)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/finca-naveda','≈46 € por persona y noche, orientativo sin fecha: pedir presupuesto','est'],
+    [['tarifa'],'Alojamiento','Wild House Tarifa','Airbnb','https://www.airbnb.es/rooms/34146512?adults=16&check_in=2027-08-19&check_out=2027-08-22&currency=EUR','6.556 € las 3 noches del 19–22 ago 2027; sin piscina; no admite fiestas','ok'],
+    [['tarifa','conil'],'Alojamiento','Casas Rubio Puerta (Vejer)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/casa-el-eucalipto','≈26 € por persona y noche, orientativo sin fecha: pedir presupuesto','est'],
+    [['tarifa'],'Alojamiento','Huerta Belinda (8 km de Tarifa)','Airbnb','https://www.airbnb.es/rooms/35060226','No está libre el 19–22 de agosto; con otras fechas, 8.839 €','info'],
+    [['cadiz'],'Alojamiento','Casa rural en El Puerto','Airbnb','https://www.airbnb.es/rooms/39399146','2.070 € las 3 noches del 19–22 ago; exige 4 noches en agosto: preguntar','presu'],
+    [['cadiz'],'Alojamiento','Villa de lujo en Jerez (22–28 plazas)','Airbnb','https://www.airbnb.es/rooms/17620272','3.700 €, fechas por confirmar','presu'],
+    [['cadiz'],'Alojamiento','Casa Al-Andalus (Jerez)','Sensación Rural · 956 160 815','https://www.sensacionrural.es/casas-rurales-en-cadiz/casa-al-andalus_39883','Desde 25 € por persona y noche; agosto no publicado','presu'],
+    [['cadiz'],'Alojamiento','Finca en Chiclana (La Barrosa)','Airbnb','https://www.airbnb.es/rooms/1710916342529759663','1.500 € las 3 noches; no admite menores de 30 y no tiene reseñas','info'],
+    [['conil'],'Alojamiento','Finca El Estribo (Chiclana)','Web propia · 687 239 412','https://fincaelestribo.es','≈29 € por persona y noche, orientativo: pedir presupuesto','est'],
+    [['conil'],'Alojamiento','Casas Villanueva (Roche)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/casasvillanueva','≈32 € por persona y noche, orientativo: pedir presupuesto','est'],
+    [['conil'],'Alojamiento','Más casas para grupos','Escapada Rural, Conil','https://www.escapadarural.com/casas-rurales-grupos-conil-de-la-frontera','Precios orientativos por persona y noche','info'],
+    [['conil'],'Alojamiento','Finca Andalucía (Conil)','Airbnb','https://www.airbnb.es/rooms/2127914','En agosto pide una semana mínima: descartada','info'],
+
+    [['tarifa'],'Actividades','Avistamiento de cetáceos','Civitatis','https://www.civitatis.com/es/tarifa/avistamiento-cetaceos/','Desde 53,47 US$, 2 h','ok'],
+    [['tarifa'],'Actividades','Avistamiento de cetáceos','FIRMM · 956 627 008','https://www.firmm.org/es/for','Precio no publicado; salidas de 3 h en julio y agosto','presu'],
+    [['tarifa'],'Actividades','Kitesurf 3 h','Wavehole Tarifa (Yumping)','https://www.yumping.com/ofertas/kitesurf/cadiz/curso-de-kitesurf-de-3-horas-en-tarifa--o19983','Desde 90 € por persona','ok'],
+    [['tarifa'],'Actividades','Ruta a caballo 90 min','Rutas a Caballo Tarifa (Yumping)','https://www.yumping.com/ofertas/rutas-a-caballo/cadiz/ruta-ecuestre-por-las-playas-de-tarifa-90-min--o43840','Desde 45 € por persona','ok'],
+    [['tarifa'],'Actividades','Paintball','Multiaventura Paloma (Yumping)','https://www.yumping.com/ofertas/paintball/cadiz/partida-de-paintball-en-tarifa-con-100-bolas--o43704','Desde 18 € (100 bolas) o 20 € (200)','ok'],
+    [['tarifa'],'Actividades','Baelo Claudia','Junta de Andalucía · 956 106 797','https://www.juntadeandalucia.es/cultura/agendaculturaldeandalucia/evento/conjunto-arqueologico-de-baelo-claudia-en-verano-2026','Gratis; horario de verano por confirmar','info'],
+    [['tarifa'],'Actividades','Ferry a Tánger','Ferryhopper','https://www.ferryhopper.com/es/ferry-routes/direct/ferry-tarifa-tanger','Desde ~27 € el trayecto; pasaporte obligatorio','ok'],
+    [['cadiz'],'Actividades','Veleros privados para 10','360 Sail (Yumping)','https://www.yumping.com/ofertas/paseos-en-barco/cadiz/despedida-de-soltera-en-velero-bahia-cadiz-3-horas--o28666','Desde 235 € el barco, 3–4 h, bebida propia','ok'],
+    [ALL.filter(x=>x!=='tarifa'),'Actividades','Velero con barra libre','Funny Sailing (Yumping)','https://www.yumping.com/paseos-en-barco/funny-sailing--e19703112','Desde 640 € el barco; barra libre sin precio publicado','presu'],
+    [['cadiz'],'Actividades','Catamarán privado para 20+','Albarco (Yumping) · info@albarco.com','https://www.yumping.com/paseos-en-barco/albarco--e4494','Precio no publicado: pedir presupuesto','presu'],
+    [['cadiz'],'Actividades','Karting en Jerez','Racing Dakart (Yumping)','https://www.yumping.com/ofertas/karting/cadiz/gran-premio-de-karting-en-jerez-de-la-frontera-30m--o29962','Desde 62 € por persona, grupos de 10 a 20','ok'],
+    [CC,'Actividades','Paintball en Chiclana','Paintball Cádiz (Yumping)','https://www.yumping.com/ofertas/paintball/cadiz/despedida-de-paintball-en-cadiz-con-400-bolas--o45557','Desde 25 € por persona; última reseña 2019: confirmar','presu'],
+    [['cadiz'],'Actividades','Bodega Osborne','Osborne, El Puerto · 956 869 100','https://www.osborne.es/en/experiencia-bodega-osborne-cadiz-visita-catas','Catas de 12 a 35 €; visita guiada sin precio publicado','ok'],
+    [['cadiz'],'Actividades','Surf en La Victoria','Cádiz Surf Center (Yumping)','https://www.yumping.com/surf/cadiz-surf-center-csc--e19701500','Desde 25 €, 1 h 30','ok'],
+    [['conil'],'Actividades','Surf en El Palmar','Escuela de Surf 9 Pies','https://www.escueladesurf9pies.com/en/courses-rentals/prices','35 € por persona, 2 h, grupos de máx. 6','ok'],
+    [['conil'],'Actividades','Barco desde el puerto de Conil','Civitatis','https://www.civitatis.com/es/conil-de-la-frontera/paseo-barco-conil-frontera/','Desde ~49 US$, 2 h','ok'],
+    [['conil'],'Actividades','Catamarán desde Sancti Petri','Albarco Cruceros (CheckYeti)','https://www.checkyeti.com/es/p/4557/albarco-cruceros-sancti-petri','Desde 15–23 €; privado a presupuesto','ok'],
+    [['conil'],'Actividades','Quads por Roche','Quads Cádiz (Yumping)','https://www.yumping.com/quads/quads-cadiz--e19784896','Individual 90 min desde 90 €; biplaza desde 120 €','ok'],
+    [['conil'],'Actividades','Ruta a caballo','Equinos Sol y Playa (Yumping)','https://www.yumping.com/multiaventura/equinos-sol-y-playa--e19704956','Precio no publicado','presu'],
+
+    [['tarifa'],'Comer y salir','Cena de gala','El Campero, Barbate · 956 43 23 00','https://www.restauranteelcampero.es/','Carta ≈55 €; menú 98–145 € según la fuente; horario de agosto sin confirmar','presu'],
+    [['tarifa'],'Comer y salir','Restaurante en Tarifa','La Pescadería (Gastroranking) · 956 62 70 78','https://gastroranking.es/r/restaurante-la-pescaderia_17569/','Precio no publicado','presu'],
+    [['tarifa'],'Comer y salir','Discotecas de Tarifa','Salir.com (2026)','https://www.salir.com/las-mejores-discotecas-de-tarifa-art-651.html','Sin horarios ni precios publicados','info'],
+    [['cadiz'],'Comer y salir','Cena de gala','El Faro de Cádiz · 956 211 068','https://www.elfarodecadiz.com/restaurante-menu-grupos.php','Menús de grupo de 51, 68 y 82 € (hasta oct. 2027)','ok'],
+    [['cadiz'],'Comer y salir','Tapeo en La Viña','Casa Manteca (Guía Repsol) · 956 213 603','https://www.guiarepsol.com/es/fichas/taberna-casa-manteca-325685/','Precio no publicado','info'],
+    [['cadiz'],'Comer y salir','Salir en Cádiz','Guía Barceló','https://www.barcelo.com/guia-turismo/es/espana/cadiz/que-ver/salir-de-fiesta-en-cadiz/','Locales sin confirmar para 2027','info'],
+    [['conil'],'Comer y salir','Cena de gala','Francisco Fontanilla · 956 44 08 02','https://www.franciscofontanilla.com/menus-para-grupos/','Menús de 58–64 € y degustación de atún de 73 € (publicados para Navidad: pedir el de agosto)','presu'],
+    [['conil'],'Comer y salir','Tapas de atún','El Roqueo · 956 440 205','https://www.elroqueo.com','Precio no publicado','info'],
+    [['conil'],'Comer y salir','Discotecas de Conil','Salir.com (2026)','https://www.salir.com/discotecas-en-conil-de-la-frontera-art-601.html','Sin precios publicados','info'],
+
+    [ALL,'Extras','Compra a domicilio','Mercadona','https://tienda.mercadona.es','Comprobar con el código postal de la casa si reparten','info'],
+    [ALL,'Extras','Camisetas personalizadas','Crealo','https://www.crealo.es/camisetas-personalizadas/20822-camiseta-personalizada-especial-despedidas-de-solteroa.html','7,34 € por unidad para 20 (precio de oct. 2026)','ok'],
+    [ALL,'Extras','Trofeo grabado','MaxiTrofeo','https://www.maxitrofeo.com/trofeos-personalizados','Desde 2,99 €; grabado a confirmar','ok'],
+    [ALL,'Extras','Seguro de cancelación','Heymondo','https://heymondo.es/seguro-cancelacion-viaje/','Desde 12,03 €','ok'],
+    [ALL,'Extras','Cuentas del bote','Tricount','https://www.tricount.com/es','Gratis','info'],
+    [ALL,'Extras','Festivos 2027 en Murcia','BORM nº 171','https://www.borm.es/services/anuncio/844400/pdf','Ningún festivo del 19 al 23 de agosto','info']
   ];
-  const RCATS=['Todo',...new Set(RES.map(r=>r[0]))];
-  const ST={ok:['voy','Precio publicado'],presu:['quizas','Pedir presupuesto'],info:['info','Información']};
-  let rcat=store.get('rcat'); if(!RCATS.includes(rcat)) rcat='Todo';
+  const RCATS=['Todo','Furgonetas','Alojamiento','Actividades','Comer y salir','Extras'];
+  const ST={ok:['voy','Precio publicado'],presu:['quizas','Pedir presupuesto'],est:['est','Estimación'],info:['info','Información']};
+  let rcat=store.get('rcat2'); if(!RCATS.includes(rcat)) rcat='Todo';
   function renderRes(){
     $('#rfilter').innerHTML=RCATS.map(c=>`<button class="daybtn" type="button" aria-pressed="${c===rcat}" aria-selected="${c===rcat}" data-c="${c}">${c}</button>`).join('');
-    document.querySelectorAll('#rfilter .daybtn').forEach(b=>b.addEventListener('click',()=>{rcat=b.dataset.c;store.set('rcat',rcat);renderRes()}));
-    $('#rtable').innerHTML=RES.filter(r=>rcat==='Todo'||r[0]===rcat).map(([c,what,prov,url,price,st])=>`<tr><td><b>${what}</b><br><small class="muted">${c}</small></td><td class="rprov"><a href="${url}" target="_blank" rel="noopener">${prov} ↗</a><small>${new URL(url).hostname.replace('www.','')}</small></td><td>${price}</td><td><span class="pill ${ST[st][0]}">${ST[st][1]}</span></td></tr>`).join('');
+    document.querySelectorAll('#rfilter .daybtn').forEach(b=>b.addEventListener('click',()=>{rcat=b.dataset.c;store.set('rcat2',rcat);renderRes()}));
+    $('#rtable').innerHTML=RES.filter(r=>r[0].includes(state.dest)&&(rcat==='Todo'||r[1]===rcat)).map(([,c,what,prov,url,price,st])=>`<tr><td><b>${what}</b><br><small class="muted">${c}</small></td><td class="rprov"><a href="${url}" target="_blank" rel="noopener">${prov} ↗</a><small>${new URL(url).hostname.replace('www.','')}</small></td><td class="${st==='ok'?'':'nota-c'}">${price}</td><td><span class="pill ${ST[st][0]}">${ST[st][1]}</span></td></tr>`).join('');
   }
-  renderRes();
+
+  /* ---------- countdown ---------- */
+  const days = Math.ceil((new Date('2027-08-19T07:00:00+02:00') - new Date())/864e5);
+  $('#f-count').textContent = days > 0 ? days : '¡Ya!';
 
   /* ---------- checklist ---------- */
   const TASKS=[
-    ['Oct–nov 2026',[['wa','Crear grupo de WhatsApp sin Andrés y pasar esta carta'],['list','Cerrar la lista de asistentes'],['treas','Elegir dos tesoreros y abrir la cuenta del bote'],['p1','Cobrar la señal (pago 1)'],['date','Confirmar el fin de semana del 19–22 ago con la novia, sin decir destino'],['coachq','Pedir 3 presupuestos de autocar con conductor']]],
-    ['Dic 2026',[['villa','Reservar la villa con cancelación flexible y despedida declarada'],['coach','Reservar el autocar con señal'],['ins','Recordar a todos el seguro de viaje']]],
-    ['Ene 2027',[['dni','Lista de pasajeros con DNI para la empresa del autocar'],['rooms','Plano de la villa y reparto de camas']]],
-    ['Feb 2027',[['p2','Cobrar el pago 2'],['boat','Reservar el catamarán privado'],['vote','Cerrar la votación de la actividad del sábado']]],
-    ['Mar–abr 2027',[['adv','Reservar la actividad del sábado'],['route','Cerrar con el conductor horarios y paradas'],['gala','Reservar cena de gala con sala privada'],['vip','Reservar mesa en discoteca']]],
-    ['May 2027',[['shirts','Encargar camisetas, disfraz y trofeo'],['photo','Contratar fotógrafo o DJ'],['video','Pedir los vídeos a la novia y la familia'],['book','Recoger las cartas para el libro']]],
-    ['Jun 2027',[['p3','Cobrar el pago final'],['trivia','Preparar el trivial de Andrés'],['menus','Pedir alergias y elegir menús cerrados']]],
-    ['Jul 2027',[['confirm','Confirmar todas las reservas por escrito'],['guide','Enviar horarios finales y punto de salida en Totana'],['docs','Recordar DNI en vigor y tarjeta sanitaria']]],
-    ['Ago 2027',[['super','Pedir el súper con entrega en la villa'],['cash','Llevar la tarjeta del bote y algo de efectivo'],['go','Disfrutar. Andrés solo se casa una vez']]],
+    ['Ene 2027',[['wa','Crear grupo de WhatsApp sin Andrés y pasar esta carta'],['list','Cerrar la lista de asistentes y quién puede conducir'],['vote','Votar el destino (Tarifa, Cádiz o Conil)'],['treas','Elegir dos tesoreros y abrir la cuenta del bote'],['p1','Cobrar la señal (pago 1)']]],
+    ['Feb 2027',[['casa','Pedir presupuesto con fechas a las 2–3 casas del destino y reservar la que acepte despedida y 3 noches'],['vanq','Pedir presupuesto a Demetrio y Javi: 3 furgonetas de 9 plazas, km ilimitados, recogida miércoles 18 y devolución lunes 23']]],
+    ['Mar–abr 2027',[['vans','Reservar las furgonetas'],['boat','Reservar el barco'],['adv','Reservar la actividad del sábado'],['p2','Cobrar el pago 2']]],
+    ['May 2027',[['gala','Reservar la cena de gala con menú de grupo'],['shirts','Encargar camisetas, disfraz y trofeo'],['video','Pedir los vídeos a la novia y la familia'],['book','Recoger las cartas para el libro']]],
+    ['Jun 2027',[['p3','Cobrar el pago final'],['drivers','Hacer el cuadrante de conductores de ida, vuelta y guardias nocturnas'],['menus','Pedir alergias y cerrar menús']]],
+    ['Jul 2027',[['confirm','Confirmar todas las reservas por escrito'],['ins','Recordar el seguro y el DNI en vigor'],['guide','Enviar horarios finales y punto de salida en Totana']]],
+    ['Ago 2027',[['super','Pedir la compra con entrega en la casa'],['pickup','Recoger las furgonetas el miércoles 18 por la tarde'],['go','Disfrutar. Andrés solo se casa una vez']]]
   ];
   let checklist = store.get('checks')||{};
   $('#months').innerHTML=TASKS.map(([m,ts])=>`<div class="month"><h3>${m}</h3><ul>${ts.map(([id,t])=>`<li><label for="ck-${id}"><input type="checkbox" id="ck-${id}" data-id="${id}"><span>${t}</span></label></li>`).join('')}</ul></div>`).join('');
@@ -732,10 +951,9 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
   function renderChecks(){allTasks.forEach(id=>{$('#ck-'+id).checked=!!checklist[id]});const d=allTasks.filter(id=>checklist[id]).length;$('#prog').style.width=(d/allTasks.length*100)+'%'}
   renderChecks();
 
-  /* ---------- roster (db) ---------- */
-  const ACTS=[['buggy','Buggies / quads'],['jetski','Motos de agua'],['paint','Paintball'],['surf','Surf'],['golf','Golf']];
+  /* ---------- lista compartida (db) ---------- */
   let db=null, canWrite=true, roster=[], dbReady=false;
-  const writeQueue={}; // one write at a time per doc
+  const writeQueue={};
   const enqueue=(key,fn)=>{const p=(writeQueue[key]||Promise.resolve()).then(fn,fn);writeQueue[key]=p.catch(()=>{});return p};
   function onWriteError(e){
     if(e&&(e.code==='invalid_argument'||e.code==='not_granted'||e.code==='revoked')){setReadOnly();toast('No tienes permiso para editar la lista.')}
@@ -743,17 +961,17 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     else toast('No se pudo guardar. Inténtalo de nuevo.');
   }
   function setReadOnly(){canWrite=false;$('#addform').hidden=true;$('#db-ro').hidden=!dbReady;renderRoster()}
-
   function renderStats(){
-    const voy=roster.filter(r=>r.estado==='voy'), q=roster.filter(r=>r.estado==='quizas');
-    $('#s-voy').textContent=voy.length; $('#s-quizas').textContent=q.length;
-    const payersList=voy.filter(r=>!r.novio);
-    let cob=0,pend=0; payersList.forEach(r=>['p1','p2','p3'].forEach((k,i)=>{if(r[k])cob+=lastPays[i];else pend+=lastPays[i]}));
+    const voy=roster.filter(r=>r.estado==='voy');
+    $('#s-voy').textContent=voy.length;
+    $('#s-drivers').textContent=roster.filter(r=>r.estado!=='no'&&r.conduce).length;
+    let cob=0,pend=0; voy.filter(r=>!r.novio).forEach(r=>['p1','p2','p3'].forEach((k,i)=>{if(r[k])cob+=lastPays[i];else pend+=lastPays[i]}));
     $('#s-cobrado').textContent=eur(cob); $('#s-pend').textContent=eur(pend);
-    const tally=Object.fromEntries(ACTS.map(a=>[a[0],0])); roster.forEach(r=>{if(r.estado!=='no'&&tally[r.voto]!==undefined)tally[r.voto]++});
+    const tally={tarifa:0,cadiz:0,conil:0}; roster.forEach(r=>{if(r.estado!=='no'&&tally[r.voto]!==undefined)tally[r.voto]++});
     const max=Math.max(1,...Object.values(tally));
-    $('#votes').innerHTML=ACTS.map(([k,n])=>`<div class="vote"><span>${n}</span><span class="bar"><i style="width:${tally[k]/max*100}%"></i></span><b class="num">${tally[k]}</b></div>`).join('');
+    $('#votes').innerHTML=DESTS.map(k=>`<div class="vote"><span>${DN[k]}</span><span class="bar"><i style="width:${tally[k]/max*100}%"></i></span><b class="num">${tally[k]}</b></div>`).join('');
   }
+  function mkSelect(opts,val,label,on){const s=document.createElement('select');s.setAttribute('aria-label',label);opts.forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;s.append(o)});s.value=val;s.addEventListener('change',()=>on(s.value));return s}
   function renderRoster(){
     const tb=$('#roster'); tb.textContent='';
     $('#roster-empty').hidden=roster.length>0;
@@ -762,27 +980,29 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
       const tr=document.createElement('tr');
       const td1=document.createElement('td'); const nm=document.createElement('b'); nm.textContent=r.nombre||'Sin nombre'; td1.append(nm);
       const sub=document.createElement('div'); sub.className='muted'; sub.style.fontSize='.82rem';
-      sub.textContent=r.novio?'El novio':(r.conduce?'Puede conducir':''); td1.append(sub);
+      if(r.novio) sub.textContent='El novio';
+      else if(canWrite){const l=document.createElement('label');l.className='drv';const c=document.createElement('input');c.type='checkbox';c.checked=!!r.conduce;c.setAttribute('aria-label','Puede conducir: '+(r.nombre||''));c.addEventListener('change',()=>upd(r.id,{conduce:c.checked}));l.append(c,document.createTextNode(' Puede conducir'));sub.append(l)}
+      else sub.textContent=r.conduce?'Puede conducir':'';
+      td1.append(sub);
       const td2=document.createElement('td');
-      if(canWrite){const s=document.createElement('select');s.setAttribute('aria-label','Estado de '+(r.nombre||''));[['voy','Voy'],['quizas','Quizá'],['no','No puede']].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;s.append(o)});s.value=r.estado||'voy';s.addEventListener('change',()=>upd(r.id,{estado:s.value}));td2.append(s)}
-      else{const p=document.createElement('span');p.className='pill '+(r.estado||'voy');p.textContent={voy:'Voy',quizas:'Quizá',no:'No puede'}[r.estado]||'Voy';td2.append(p)}
+      if(canWrite) td2.append(mkSelect([['voy','Voy'],['quizas','Quizá'],['no','No puede']],r.estado||'voy','Estado de '+(r.nombre||''),v=>upd(r.id,{estado:v})));
+      else{const p=document.createElement('span');p.className='pill '+(['voy','quizas','no'].includes(r.estado)?r.estado:'voy');p.textContent={voy:'Voy',quizas:'Quizá',no:'No puede'}[r.estado]||'Voy';td2.append(p)}
       const td3=document.createElement('td');
-      if(r.novio){td3.innerHTML='<span class="pill voy">Invitado</span>'}
+      if(r.novio){const p=document.createElement('span');p.className='pill voy';p.textContent='Invitado';td3.append(p)}
       else{const box=document.createElement('div');box.className='paybox';['p1','p2','p3'].forEach((k,i)=>{const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.checked=!!r[k];c.disabled=!canWrite;c.setAttribute('aria-label',`Pago ${i+1} de ${r.nombre||''}`);c.addEventListener('change',()=>upd(r.id,{[k]:c.checked}));l.append(c,document.createTextNode(String(i+1)));box.append(l)});td3.append(box)}
       const td4=document.createElement('td');
-      if(r.novio){td4.innerHTML='<span class="muted">No vota</span>'}
-      else if(canWrite){const s=document.createElement('select');s.setAttribute('aria-label','Voto de '+(r.nombre||''));[['','—'],...ACTS].forEach(([v,l])=>{const o=document.createElement('option');o.value=v;o.textContent=l;s.append(o)});s.value=r.voto||'';s.addEventListener('change',()=>upd(r.id,{voto:s.value}));td4.append(s)}
-      else{td4.textContent=(ACTS.find(a=>a[0]===r.voto)||[,'—'])[1]}
+      if(r.novio){td4.className='muted';td4.textContent='No vota'}
+      else if(canWrite) td4.append(mkSelect([['','—'],...DESTS.map(k=>[k,DN[k]])],DESTS.includes(r.voto)?r.voto:'','Voto de '+(r.nombre||''),v=>upd(r.id,{voto:v})));
+      else td4.textContent=DN[r.voto]||'—';
       const td5=document.createElement('td');
       if(canWrite){const b=document.createElement('button');b.className='btn ghost';b.type='button';b.textContent='Quitar';b.style.padding='5px 10px';
-        b.addEventListener('click',()=>{if(b.dataset.confirm){del(r.id)}else{b.dataset.confirm='1';b.textContent='¿Seguro?';b.className='btn danger';b.style.padding='5px 10px';setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent='Quitar';b.className='btn ghost';b.style.padding='5px 10px'}},3000)}});td5.append(b)}
+        b.addEventListener('click',()=>{if(b.dataset.confirm){del(r.id)}else{b.dataset.confirm='1';b.textContent='¿Seguro?';b.className='btn danger';setTimeout(()=>{if(b.isConnected){delete b.dataset.confirm;b.textContent='Quitar';b.className='btn ghost'}},3000)}});td5.append(b)}
       tr.append(td1,td2,td3,td4,td5); tb.append(tr);
     });
     renderStats();
   }
   const upd=(id,patch)=>{if(!db)return;enqueue(id,()=>db.doc('asistentes/'+id).update(patch)).catch(onWriteError)};
   const del=(id)=>{if(!db)return;enqueue(id,()=>db.doc('asistentes/'+id).delete()).then(()=>toast('Quitado de la lista')).catch(onWriteError)};
-
   $('#addform').addEventListener('submit',e=>{
     e.preventDefault(); if(!db){toast('La lista compartida no está disponible aquí.');return}
     const nombre=$('#a-name').value.trim(); if(!nombre){$('#a-name').focus();return}
@@ -790,16 +1010,14 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     $('#a-btn').disabled=true;
     db.collection('asistentes').add(doc).then(()=>{$('#a-name').value='';toast(`${nombre} añadido`)}).catch(onWriteError).finally(()=>{$('#a-btn').disabled=false});
   });
-
-  // checklist: local first, shared when db is available
-  document.getElementById('months').addEventListener('change',e=>{
+  $('#months').addEventListener('change',e=>{
     const id=e.target.dataset.id; if(!id)return;
     if(dbReady&&!canWrite){e.target.checked=!!checklist[id];toast('Solo lectura');return}
     checklist={...checklist,[id]:e.target.checked}; store.set('checks',checklist); renderChecks();
-    if(db&&dbReady){const snapshot={...checklist};enqueue('checklist',()=>db.doc('organizacion/checklist').set({done:snapshot})).catch(onWriteError)}
+    if(db&&dbReady){const snap={...checklist};enqueue('checklist',()=>db.doc('organizacion/checklist').set({done:snap})).catch(onWriteError)}
   });
 
-  calc(); renderRoster();
+  renderDest(); calc(); renderRoster();
 
   (async()=>{
     if(!window.claude||typeof window.claude.use!=='function'){$('#db-off').hidden=false;$('#addform').hidden=true;return}
@@ -807,8 +1025,12 @@ footer{margin-top:48px;padding-top:20px;border-top:1px solid var(--line);color:v
     if(!db){$('#db-off').hidden=false;$('#addform').hidden=true;return}
     try{const u=await window.claude.use('user'); if(u){const cw=await u.can('data.write'); if(cw===false){dbReady=true;setReadOnly()}}}catch(e){}
     dbReady=true;
-    db.collection('asistentes').onSnapshot(snap=>{roster=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));renderRoster()},err=>{toast('Se perdió la conexión con la lista. Recarga la página.')});
+    db.collection('asistentes').onSnapshot(snap=>{roster=snap.docs.filter(d=>d.exists).map(d=>({id:d.id,...d.data()}));renderRoster()},()=>toast('Se perdió la conexión con la lista. Recarga la página.'));
     db.doc('organizacion/checklist').onSnapshot(snap=>{if(snap.exists){const d=snap.data();checklist=(d&&d.done&&typeof d.done==='object')?{...d.done}:{};store.set('checks',checklist);renderChecks()}},()=>{});
   })();
-})();
+}
+
 </script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
