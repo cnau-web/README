@@ -237,6 +237,7 @@ span.nota{display:inline-block;margin-top:6px}
 .pill.est{background:var(--warn-soft);color:var(--warn)}
 .trip{font-size:.9rem;background:var(--cobalt-soft);border-radius:8px;padding:6px 10px}
 tr.hl td{background:var(--ochre-soft)}
+.near-ok{color:var(--good);font-weight:700}
 .drv{display:inline-flex;gap:4px;align-items:center;cursor:pointer}
 .drv input{accent-color:var(--good);width:16px;height:16px}
 </style>
@@ -388,6 +389,18 @@ tr.hl td{background:var(--ochre-soft)}
         <li>Horario de silencio: varias marcan descanso a partir de las 23:00 o 02:00.</li>
       </ul>
     </div>
+    <div class="sec-head" style="margin-top:36px">
+      <h3 style="font-size:1.3rem">Pueblos de alrededor: casas más baratas</h3>
+      <p class="muted">Casas para 17 o más personas en pueblos cercanos a los tres destinos, con el tiempo en furgoneta desde Totana y hasta Cádiz, Tarifa y Conil (sin paradas, calculado con OSRM). Casi todas son casas rurales con precio orientativo por persona y noche: hay que pedir presupuesto para el 19–22 de agosto y confirmar que admiten 3 noches y una despedida.</p>
+    </div>
+    <div class="scroll panel" style="padding:6px 10px">
+      <table class="data">
+        <thead><tr><th>Pueblo y casa</th><th>Plazas</th><th>Precio 3 noches</th><th>Desde Totana</th><th>A Cádiz</th><th>A Tarifa</th><th>A Conil</th><th>Nota</th></tr></thead>
+        <tbody id="near"></tbody>
+      </table>
+    </div>
+    <p class="note" style="margin-top:12px">Sin ninguna casa única para 17 o más (comprobado en Airbnb y portales de casas rurales): Rota, Chipiona, Sanlúcar, Puerto Real, San Fernando, Medina Sidonia, Paterna de Rivera, Zahara de los Atunes, El Palmar, Facinas, Tahivilla, Bolonia, Los Barrios, Algeciras, San Roque y Castellar. Lo que hay allí son pisos de hasta 12–16 plazas.</p>
+
   </section>
 
   <!-- ACTIVIDADES -->
@@ -891,6 +904,15 @@ tr.hl td{background:var(--ochre-soft)}
     [['conil'],'Alojamiento','Más casas para grupos','Escapada Rural, Conil','https://www.escapadarural.com/casas-rurales-grupos-conil-de-la-frontera','Precios orientativos por persona y noche','info'],
     [['conil'],'Alojamiento','Finca Andalucía (Conil)','Airbnb','https://www.airbnb.es/rooms/2127914','En agosto pide una semana mínima: descartada','info'],
 
+    [['cadiz'],'Alojamiento','Pueblos: Cortijo Hacienda Francisco Barrera (Prado del Rey, 23 plazas)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/hacienda-barrera','≈16–21 € por persona y noche, orientativo: pedir presupuesto','est'],
+    [['cadiz'],'Alojamiento','Pueblos: FuenteMedina (Arcos, 20 plazas)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/fuentemedina','≈22–26 € por persona y noche, orientativo: pedir presupuesto','est'],
+    [['cadiz'],'Alojamiento','Pueblos: Cortijo Escondido (Arcos, 21 plazas)','Sensación Rural','https://www.sensacionrural.es/casas-rurales-en-cadiz/casa-rural-cortijo-escondido_62743','Desde 21 € por persona y noche, orientativo','est'],
+    [['cadiz'],'Alojamiento','Pueblos: Villa Triana Rural (Arcos, 22 plazas)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/villa-triana-rural','≈20 € por persona y noche, orientativo; sin reseñas','est'],
+    [['cadiz'],'Alojamiento','Pueblos: Casa Gladys (Arcos, 18 plazas)','Airbnb','https://www.airbnb.es/rooms/1812337769787082191','2.780 € para 16 el 19–22 ago; con 18 puede subir','ok'],
+    [['cadiz','conil'],'Alojamiento','Pueblos: Alazán (Chiclana, 18 plazas)','Escapada Rural','https://www.escapadarural.com/casa-rural/cadiz/alazan','≈28 € por persona y noche, orientativo; sin reseñas','est'],
+    [['conil','tarifa'],'Alojamiento','Pueblos: Cortijo el Indiviso (Vejer, 18–24 plazas)','Sensación Rural · +34 621 20 90 50','https://www.sensacionrural.es/casas-rurales-en-cadiz/cortijo-el-indiviso_52071','Precio no publicado: pedir presupuesto','presu'],
+    [['conil'],'Alojamiento','Pueblos: Alojamientos El Capi (Zahora, casitas)','Sensación Rural','https://www.sensacionrural.es/casas-rurales-en-cadiz/alojamientos-el-capi_38293','Desde 38 € por persona y noche, orientativo','est'],
+    [['tarifa'],'Alojamiento','Pueblos: Huerta Los Ríos (Jimena, hasta 18)','TusCasasRurales','https://www.tuscasasrurales.com/huerta-los-rios-f22187.htm','≈25 € por persona y noche, orientativo; máximo 18','est'],
     [['tarifa'],'Actividades','Avistamiento de cetáceos','Civitatis','https://www.civitatis.com/es/tarifa/avistamiento-cetaceos/','Desde 50 €, 2 h','ok'],
     [['tarifa'],'Actividades','Avistamiento de cetáceos','FIRMM · 956 627 008','https://www.firmm.org/es/for','Precio no publicado; salidas de 3 h en julio y agosto','presu'],
     [['tarifa'],'Actividades','Kitesurf 3 h','Wavehole Tarifa (Yumping)','https://www.yumping.com/ofertas/kitesurf/cadiz/curso-de-kitesurf-de-3-horas-en-tarifa--o19983','Desde 90 € por persona','ok'],
@@ -938,6 +960,29 @@ tr.hl td{background:var(--ochre-soft)}
     $('#rtable').innerHTML=RES.filter(r=>r[0].includes(state.dest)&&(rcat==='Todo'||r[1]===rcat)).map(([,c,what,prov,url,price,st])=>`<tr><td><b>${what}</b><br><small class="muted">${c}</small></td><td class="rprov"><a href="${url}" target="_blank" rel="noopener">${prov} ↗</a><small>${new URL(url).hostname.replace('www.','')}</small></td><td class="${st==='ok'?'':'nota-c'}">${price}</td><td><span class="pill ${ST[st][0]}">${ST[st][1]}</span></td></tr>`).join('');
   }
 
+
+  /* ---------- pueblos de alrededor ---------- */
+  const hm=m=>m>=60?`${Math.floor(m/60)} h ${String(m%60).padStart(2,'0')}`:`${m} min`;
+  const TW={arcos:{n:'Arcos de la Frontera',t:[460,345],c:53,ta:110,co:71},prado:{n:'Prado del Rey',t:[446,335],c:80,ta:140,co:99},jerez:{n:'Jerez (campiña)',t:[490,366],c:33,ta:91,co:50},chic:{n:'Chiclana',t:[525,394],c:28,ta:60,co:18},vejer:{n:'Vejer de la Frontera',t:[555,394],c:53,ta:43,co:19},barb:{n:'Barbate',t:[560,398],c:58,ta:48,co:25},jim:{n:'Jimena de la Frontera',t:[486,342],c:115,ta:71,co:114},zah:{n:'Zahora (Caños de Meca)',t:[569,419],c:74,ta:69,co:34}};
+  /* [pueblo, casa, plazas, precio, estado, url, nota] */
+  const NEAR=[
+    ['prado','Cortijo Hacienda Francisco Barrera','23 (8 dorm., 15 camas), piscina privada','≈1.242 € (16–21 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/hacienda-barrera','La más barata. Nota 4,9 (10). Licencia a confirmar (VTAR/CA/00298).'],
+    ['arcos','Villa Triana Rural','22 (14 camas), piscina','≈1.200–1.320 € (20 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/villa-triana-rural','Sin reseñas; confirmar cuántos dormitorios tiene. VTAR/CA/05392.'],
+    ['arcos','Cortijo Escondido','21 (9 dorm., 8 baños), piscina 12×6 m','≈1.350 € (desde 21 € por persona y noche)','est','https://www.sensacionrural.es/casas-rurales-en-cadiz/casa-rural-cortijo-escondido_62743','Antiguo hotel. Google 4,5 (67); reseña de un grupo de 20. Los portales dan licencias distintas.'],
+    ['arcos','FuenteMedina','20 (6 dorm. con baño, 22 camas), piscina','≈1.320–1.560 € (22–26 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/fuentemedina','Campo de fútbol 7. Nota 4,83 (6); reseña de un grupo de 20. VTAR/CA/03015.'],
+    ['jim','Huerta Los Ríos','Hasta 18 (3 casas, 15 camas), piscina','≈1.350 € para 18 (25 € por persona y noche)','est','https://www.tuscasasrurales.com/huerta-los-rios-f22187.htm','Para 20 no cabe. Lejos de Cádiz y Conil. CR/CA/00086.'],
+    ['chic','Alazán','18, piscina','≈1.512 € (28 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/alazan','Sin reseñas. VTAR/CA/02492.'],
+    ['arcos','Villa Finca Encanto','20 (8 dorm.), piscina privada','≈2.025 € (desde 675 € la noche)','est','https://www.casasrurales.net/alquiler-propiedad/58073690','Nota 9,4 (5). Licencia no visible.'],
+    ['arcos','Caserío El Molino Nuevo','23–25 (7 dorm., 20 camas), piscina','≈2.100 € (35 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/caserio-el-molino-nuevo','Junto al lago de Arcos. Nota 4,94 (18). VTAR/CA/00398.'],
+    ['barb','Finca el Abuelo','Bungalows, hasta 74 plazas','≈2.220 € (37 € por persona y noche)','est','https://www.escapadarural.com/casa-rural/cadiz/finca-el-abuelo','No es una casa: bungalows en una finca. Piscina sin confirmar. A/CA/00106.'],
+    ['zah','Alojamientos El Capi','Casitas, 20+ plazas, piscina compartida','≈2.280 € (desde 38 € por persona y noche)','est','https://www.sensacionrural.es/casas-rurales-en-cadiz/alojamientos-el-capi_38293','Hostal con casitas a 15 min andando de la playa. Google 4,6 (574).'],
+    ['jerez','El Cortijo La Mariscala','17 (7 dorm. dobles), piscina y pádel','≈2.360 € (42 € por persona y noche + IVA)','est','https://www.escapadarural.com/casa-rural/cadiz/el-cortijo-la-mariscala','"Ideal para celebraciones". Nota 4,87 (31); otra fuente le da 14–15 plazas. CR/CA/00127.'],
+    ['arcos','Casa Gladys','18 (7 dorm., 9 camas), piscina privada','2.780 € para 16 (precio de Airbnb con fechas)','ok','https://www.airbnb.es/rooms/1812337769787082191','El único con precio confirmado para el 19–22 ago; con 18 puede subir. Nueva, sin reseñas. VUT-CA-027223.'],
+    ['vejer','Cortijo el Indiviso','18, ampliable a 24, piscina','Precio no publicado','presu','https://www.sensacionrural.es/casas-rurales-en-cadiz/cortijo-el-indiviso_52071','Cortijo de 1895 con patio. Google 4,7 (157). Tel. +34 621 20 90 50. VTAR/CA/00264.']
+  ];
+  {const stC={ok:'voy',presu:'quizas',est:'est'}, stT={ok:'Precio publicado',presu:'Pedir presupuesto',est:'Orientativo'};
+   const best=v=>v<=45?' class="near-ok"':'';
+   $('#near').innerHTML=NEAR.map(([k,n,cap,price,st,url,note])=>{const t=TW[k];return `<tr><td><b>${A(url,n+' ↗')}</b><br><small class="muted">${t.n}</small></td><td>${cap}</td><td>${price}<br><span class="pill ${stC[st]}">${stT[st]}</span></td><td class="num">${t.t[0]} km<br>${hm(t.t[1])}</td><td class="num"${best(t.c)}>${hm(t.c)}</td><td class="num"${best(t.ta)}>${hm(t.ta)}</td><td class="num"${best(t.co)}>${hm(t.co)}</td><td class="${st==='ok'?'muted':'nota-c'}">${note}</td></tr>`}).join('');}
   /* ---------- countdown ---------- */
   const days = Math.ceil((new Date('2027-08-19T07:00:00+02:00') - new Date())/864e5);
   $('#f-count').textContent = days > 0 ? days : '¡Ya!';
