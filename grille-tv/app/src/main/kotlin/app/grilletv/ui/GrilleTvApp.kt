@@ -74,6 +74,7 @@ import app.grilletv.core.streaming.Announcement
 import app.grilletv.core.streaming.Title
 import app.grilletv.ui.channel.ChannelScreen
 import app.grilletv.ui.components.Card
+import app.grilletv.ui.components.NavigationScrim
 import app.grilletv.ui.components.Target
 import app.grilletv.ui.detail.AnnouncementSheet
 import app.grilletv.ui.detail.ProgrammeSheet
@@ -184,7 +185,9 @@ fun GrilleTvApp(model: MainViewModel, start: Tab = Tab.GUIDE) {
                     }
                 }
             }
-            if (!rail) {
+            if (rail) {
+                NavigationScrim(Palette.Night)
+            } else {
                 NavigationBar(tab, insets.calculateBottomPadding(), Modifier.align(Alignment.BottomCenter)) {
                     pages = ArrayList()
                     tab = it
@@ -273,12 +276,15 @@ private fun Sheets(sheets: MutableList<Sheet>, model: MainViewModel, onChannel: 
         val back: (() -> Unit)? = if (sheets.size > 1) ({ sheets.removeAt(sheets.lastIndex) }) else null
         BackHandler(back != null) { back?.invoke() }
         val openProgramme: (Programme) -> Unit = { sheets.add(Sheet.Broadcast(it)) }
-        when (current) {
-            is Sheet.Broadcast -> key(current.programme.key) { ProgrammeSheet(current.programme, model, openProgramme, onChannel, back, ::close) }
-            is Sheet.Catalogue -> key(current.title.id) { TitleSheet(current.title, model, openProgramme, back, ::close) }
-            is Sheet.Coming -> AnnouncementSheet(current.announcement, model, openProgramme, back, ::close)
-            is Sheet.Menu -> ChannelMenu(current.channel, model, { onChannel(current.channel) }, ::close)
-            Sheet.Display -> DisplaySheet(model)
+        Box {
+            when (current) {
+                is Sheet.Broadcast -> key(current.programme.key) { ProgrammeSheet(current.programme, model, openProgramme, onChannel, back, ::close) }
+                is Sheet.Catalogue -> key(current.title.id) { TitleSheet(current.title, model, openProgramme, back, ::close) }
+                is Sheet.Coming -> AnnouncementSheet(current.announcement, model, openProgramme, back, ::close)
+                is Sheet.Menu -> ChannelMenu(current.channel, model, { onChannel(current.channel) }, ::close)
+                Sheet.Display -> DisplaySheet(model)
+            }
+            NavigationScrim(Palette.Stage)
         }
     }
 }

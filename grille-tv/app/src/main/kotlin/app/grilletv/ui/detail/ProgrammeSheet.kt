@@ -84,6 +84,8 @@ fun ProgrammeSheet(
     val spanish = p.channel.country == Country.SPAIN
     val year = if (p.year > 0) p.year else title?.year ?: 0
     val trailers = title?.trailers.orEmpty()
+    // Sans bande-annonce connue, le bouton la cherche sur YouTube.
+    val searched = trailers.isEmpty() && !known.searching
     val playable = !p.isUnnamed && (p.genre == Genre.FILM || p.genre == Genre.SERIES || title != null)
 
     Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 28.dp)) {
@@ -117,14 +119,15 @@ fun ProgrammeSheet(
         Row(Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (playable) {
                 MainButton(
-                    if (trailers.isEmpty() && !known.searching) "Chercher la bande-annonce" else "Bande-annonce",
+                    "Bande-annonce",
                     { trailers.firstOrNull()?.let { Links.open(context, it.url) } ?: Links.searchTrailer(context, p.title, year, spanish) },
                     Modifier.weight(1f, fill = false),
-                    Icons.PlayFilled,
+                    if (searched) Icons.Search else Icons.PlayFilled,
+                    hint = if (searched) "Chercher sur YouTube" else "Regarder",
                 )
             }
-            if (p.stop > now) IconAction(Icons.AddToCalendar, "Ajouter à l’agenda", { Links.addToCalendar(context, p) }, background = Palette.Seat, size = 46.dp)
-            IconAction(Icons.Share, "Partager", { Links.share(context, shareText(p, year)) }, background = Palette.Seat, size = 46.dp)
+            if (p.stop > now) IconAction(Icons.AddToCalendar, "Ajouter à l’agenda", { Links.addToCalendar(context, p) }, background = Palette.Seat, size = 44.dp)
+            IconAction(Icons.Share, "Partager", { Links.share(context, shareText(p, year)) }, background = Palette.Seat, size = 44.dp)
             val favourite = p.channel.key in settings.favourites
             IconAction(
                 if (favourite) Icons.StarFilled else Icons.Star,
@@ -132,7 +135,7 @@ fun ProgrammeSheet(
                 { model.graph.settings.toggleFavourite(p.channel.key) },
                 tint = if (favourite) Palette.Amber else Palette.Screen,
                 background = Palette.Seat,
-                size = 46.dp,
+                size = 44.dp,
             )
         }
 

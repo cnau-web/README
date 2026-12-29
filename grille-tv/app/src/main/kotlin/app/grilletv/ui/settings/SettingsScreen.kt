@@ -88,8 +88,11 @@ fun SettingsScreen(model: MainViewModel, onDisplay: () -> Unit, onBack: () -> Un
         }
         item {
             Group("Mises à jour") {
-                Toggle("En arrière-plan", "Le guide est prêt à l’ouverture", settings.backgroundUpdates) { v -> model.change { it.copy(backgroundUpdates = v) } }
-                Toggle("Aussi en données mobiles", "Environ 18 Mo par mise à jour complète", settings.mobileData) { v -> model.change { it.copy(mobileData = v) } }
+                Toggle("En arrière-plan", "Toutes les heures, en Wi-Fi", settings.backgroundUpdates) { v -> model.change { it.copy(backgroundUpdates = v) } }
+                Toggle("En données mobiles", "À l’ouverture de l’application, 20 Mo au plus", settings.mobileData) { v ->
+                    model.change { it.copy(mobileData = v) }
+                    if (v) model.refreshGuides()
+                }
                 for (source in GuideSource.values()) {
                     val s = sources[source]
                     val progress = status.downloads[source]

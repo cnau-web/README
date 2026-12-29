@@ -16,15 +16,21 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
-import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.text.input.TextFieldLineLimits
+import androidx.compose.foundation.text.input.clearText
+import androidx.compose.foundation.text.input.rememberTextFieldState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -67,10 +73,14 @@ fun SearchScreen(model: MainViewModel, onOpen: (Card) -> Unit, onProgramme: (Pro
     val now by model.now.collectAsStateWithLifecycle()
     val layout = LocalLayout.current
     val today = remember(now / 60) { TvClock.today(Format.zone) }
+    val list = rememberLazyListState()
+    val keyboard = LocalSoftwareKeyboardController.current
     Column(Modifier.fillMaxSize().padding(top = layout.top)) {
         if (!layout.short) PageHeader("Recherche")
         SearchField(state.query, model::search)
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = layout.bottom + 24.dp)) {
+        // Parcourir les résultats range le clavier, qui en cache la moitié.
+        LaunchedEffect(list.isScrollInProgress) { if (list.isScrollInProgress) keyboard?.hide() }
+        LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(bottom = layout.bottom + 24.dp)) {
             val result = state.result
             if (state.query.trim().length < 2) {
                 val ideas = evening?.headline.orEmpty()
@@ -96,16 +106,21 @@ fun SearchScreen(model: MainViewModel, onOpen: (Card) -> Unit, onProgramme: (Pro
                 items(result.hits, key = { "p-" + it.programme.key }) { HitRow(it, now, onProgramme) }
             }
             if (state.titles.isNotEmpty()) shelf("titres", "Films et séries", state.titles.map { it.toCard(today) }, CardStyle.POSTERS, onOpen, hint = "cinéma et plateformes")
-            if (result.isEmpty && state.titles.isEmpty() && !state.searching) {
-                item("rien") { EmptyState(Icons.Search, "Aucun résultat", "Rien ne correspond à « ${state.query.trim()} » dans les prochains jours.") }
+            if (result.isEmpty && state.titles.isEmpty()) {
+                if (state.searching) item("attente") { Text("Recherche…", style = Type.body, color = Palette.Dim, modifier = Modifier.padding(horizontal = 20.dp, vertical = 24.dp)) }
+                else item("rien") { EmptyState(Icons.Search, "Aucun résultat", "Rien ne correspond à « ${state.query.trim()} » dans les prochains jours.") }
             }
         }
     }
 }
 
 @Composable
-private fun SearchField(query: String, onChange: (String) -> Unit) {
+private fun SearchField(initial: String, onChange: (String) -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
+    // Le champ garde lui-même son texte : même une frappe très rapide ne perd aucune lettre.
+    val field = rememberTextFieldState(initial)
+    val report by rememberUpdatedState(onChange)
+    LaunchedEffect(field) { snapshotFlow { field.text.toString() }.collect { report(it) } }
     Row(
         Modifier.fillMaxWidth().padding(horizontal = 20.dp, vertical = 8.dp).height(50.dp).clip(RoundedCornerShape(16.dp)).background(Palette.Seat).padding(start = 16.dp, end = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -113,22 +128,21 @@ private fun SearchField(query: String, onChange: (String) -> Unit) {
     ) {
         Icon(Icons.Search, null, Modifier.size(20.dp), tint = Palette.Amber)
         BasicTextField(
-            query,
-            onChange,
+            field,
             Modifier.weight(1f),
-            singleLine = true,
+            lineLimits = TextFieldLineLimits.SingleLine,
             textStyle = Type.body.copy(color = Palette.Screen),
             cursorBrush = SolidColor(Palette.Amber),
-            keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-            keyboardActions = KeyboardActions(onSearch = { keyboard?.hide() }),
-            decorationBox = { field ->
+            keyboardOptions = KeyboardOptions(autoCorrectEnabled = false, imeAction = ImeAction.Search),
+            onKeyboardAction = { keyboard?.hide() },
+            decorator = { text ->
                 Box(contentAlignment = Alignment.CenterStart) {
-                    if (query.isEmpty()) Text("Titre, acteur, chaîne…", style = Type.body, color = Palette.Faint, maxLines = 1)
-                    field()
+                    if (field.text.isEmpty()) Text("Titre, acteur, chaîne…", style = Type.body, color = Palette.Faint, maxLines = 1)
+                    text()
                 }
             },
         )
-        if (query.isNotEmpty()) IconAction(Icons.Close, "Effacer", { onChange("") }, tint = Palette.Dim, size = 40.dp)
+        if (field.text.isNotEmpty()) IconAction(Icons.Close, "Effacer", { field.clearText() }, tint = Palette.Dim, size = 40.dp)
     }
 }
 

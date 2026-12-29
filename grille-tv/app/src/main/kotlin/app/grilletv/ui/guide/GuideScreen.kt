@@ -45,6 +45,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.grilletv.core.catalogue.Country
@@ -106,7 +107,8 @@ fun GuideScreen(
         Collapsing(collapsing) {
             Column {
                 if (!layout.short) {
-                    PageHeader("Guide", status = statusText(status, now), onStatus = { model.refreshGuides() }) {
+                    val waiting = status.postponed > 0 && !status.checking && status.progress == null
+                    PageHeader("Guide", status = statusText(status, now), onStatus = { model.refreshGuides() }, statusColor = if (waiting) Palette.Amber else Palette.Faint) {
                         ModeButton(settings.guideMode, onDisplay)
                         IconAction(Icons.Settings, "Réglages", onSettings)
                     }
@@ -230,8 +232,8 @@ private fun statusText(status: GuideStatus, now: Int): String {
     return when {
         progress != null -> "Mise à jour… ${(progress * 100).toInt()} %"
         status.checking -> "Recherche de nouveautés…"
-        status.postponed > 0 -> "Mise à jour disponible · ${Format.megabytes(status.postponed)}, toucher pour l’installer"
-        status.problem != null -> status.problem + (if (status.checkedAt > 0) " · guide vérifié " + Format.ago(status.checkedAt) else "")
+        status.postponed > 0 -> "Actualiser (${Format.megabytes(status.postponed)})"
+        status.problem != null -> status.problem + (if (status.checkedAt > 0) " · guide " + Format.stamp(status.checkedAt) else "")
         status.checkedAt > 0 -> "À jour · vérifié " + Format.ago(status.checkedAt, maxOf(now * 60_000L, status.checkedAt))
         else -> ""
     }
@@ -399,8 +401,8 @@ private fun FirstDownload(status: GuideStatus, onRetry: () -> Unit) {
     Column(Modifier.fillMaxSize().padding(32.dp), Arrangement.Center, Alignment.CenterHorizontally) {
         Text(if (progress == null) "…" else "${(progress * 100).toInt()} %", style = Type.rank, color = Palette.Amber)
         Spacer(Modifier.height(8.dp))
-        Text("Premier chargement du guide", style = Type.title, color = Palette.Screen)
-        Text("Toutes les chaînes de France et d’Espagne", style = Type.body, color = Palette.Dim)
+        Text("Premier chargement du guide", style = Type.title, color = Palette.Screen, textAlign = TextAlign.Center)
+        Text("Toutes les chaînes de France et d’Espagne", style = Type.body, color = Palette.Dim, textAlign = TextAlign.Center)
         Box(Modifier.padding(top = 22.dp).size(220.dp, 4.dp)) {
             ProgressLine(progress ?: 0.02f, Modifier.fillMaxWidth(), Palette.Amber, 4.dp)
         }

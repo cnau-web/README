@@ -133,13 +133,14 @@ private fun TitleContent(title: Title, searching: Boolean, note: String, model: 
 
         Row(Modifier.padding(start = 20.dp, end = 12.dp, top = 16.dp, bottom = 16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MainButton(
-                if (trailers.isEmpty() && !searching) "Chercher la bande-annonce" else "Bande-annonce",
+                "Bande-annonce",
                 { trailers.firstOrNull()?.let { Links.open(context, it.url) } ?: Links.searchTrailer(context, title.name, title.year, model.settings.value.streamingRegion == Region.SPAIN) },
                 Modifier.weight(1f, fill = false),
-                Icons.PlayFilled,
+                if (trailers.isEmpty() && !searching) Icons.Search else Icons.PlayFilled,
+                hint = if (trailers.isEmpty() && !searching) "Chercher sur YouTube" else "Regarder",
             )
-            if (main != null && main.url.isNotEmpty()) IconAction(Icons.External, "Ouvrir " + main.platform, { Links.open(context, main.url) }, background = Palette.Seat, size = 46.dp)
-            IconAction(Icons.Share, "Partager", { Links.share(context, shareText(title)) }, background = Palette.Seat, size = 46.dp)
+            if (main != null && main.url.isNotEmpty()) IconAction(Icons.External, "Ouvrir " + main.platform, { Links.open(context, main.url) }, background = Palette.Seat, size = 44.dp)
+            IconAction(Icons.Share, "Partager", { Links.share(context, shareText(title)) }, background = Palette.Seat, size = 44.dp)
         }
 
         if (title.synopsis.isNotEmpty()) Synopsis(title.synopsis)

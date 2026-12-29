@@ -91,6 +91,12 @@ object Format {
         }
     }
 
+    /** « de 14:32 » le jour même, « du 27 déc. » ensuite. */
+    fun stamp(millis: Long): String {
+        val minute = (millis / 60_000L).toInt()
+        return if (day(minute) == TvClock.today(zone)) "de " + time(minute) else "du " + DateTimeFormatter.ofPattern("d MMM", FRENCH).format(day(minute))
+    }
+
     /** « Film · Aventure · 1 h 56 », sans couper un élément court en fin de ligne. */
     fun facts(items: List<String>): String = items.joinToString(" · ") { if (it.length < 28) it.replace(' ', '\u00A0') else it }
 

@@ -11,8 +11,6 @@ import coil3.disk.directory
 import coil3.memory.MemoryCache
 import coil3.network.okhttp.OkHttpNetworkFetcherFactory
 import coil3.request.crossfade
-import kotlinx.coroutines.flow.distinctUntilChangedBy
-import kotlinx.coroutines.launch
 
 open class GrilleApp : Application(), SingletonImageLoader.Factory {
 
@@ -22,14 +20,15 @@ open class GrilleApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         graph = createGraph()
-        graph.scope.launch {
-            graph.settings.state.distinctUntilChangedBy { it.backgroundUpdates to it.mobileData }.collect { scheduleUpdates() }
-        }
     }
 
     protected open fun createGraph(): AppGraph = AppGraph(this)
 
-    protected open fun scheduleUpdates() = RefreshWorker.schedule(this, graph.settings.value)
+    /**
+     * Programme la mise à jour des guides en arrière-plan. À appeler depuis l'écran, jamais au démarrage du processus :
+     * c'est souvent pour cette tâche qu'Android vient de le lancer, et la reprogrammer l'annulerait.
+     */
+    open fun scheduleUpdates() = RefreshWorker.schedule(this, graph.settings.value)
 
     override fun newImageLoader(context: PlatformContext): ImageLoader = ImageLoader.Builder(context)
         .components { add(OkHttpNetworkFetcherFactory(callFactory = { graph.http })) }

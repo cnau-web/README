@@ -39,8 +39,8 @@ data class Settings(
     val cardStyle: CardStyle = CardStyle.POSTERS,
     val showAdult: Boolean = false,
     val showEmpty: Boolean = false,
-    /** Télécharge aussi les guides en données mobiles. */
-    val mobileData: Boolean = false,
+    /** À l'ouverture de l'application, télécharge aussi les guides en données mobiles. */
+    val mobileData: Boolean = true,
     val backgroundUpdates: Boolean = true,
     val streamingRegion: Region = Region.FRANCE,
 )
@@ -80,7 +80,7 @@ class SettingsStore(context: Context) {
             cardStyle = p.enum<CardStyle>("affichage-cartes") ?: CardStyle.POSTERS,
             showAdult = p.getBoolean("adultes", false),
             showEmpty = p.getBoolean("sans-programme", false),
-            mobileData = p.getBoolean("donnees-mobiles", false),
+            mobileData = p.getBoolean("donnees-mobiles", true),
             backgroundUpdates = p.getBoolean("arriere-plan", true),
             streamingRegion = p.enum<Region>("streaming-pays") ?: if (spanish) Region.SPAIN else Region.FRANCE,
         )

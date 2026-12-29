@@ -18,6 +18,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -30,7 +31,7 @@ import kotlin.math.roundToInt
 
 /** Titre d'écran, avec une ligne d'état et les actions à droite. */
 @Composable
-fun PageHeader(title: String, modifier: Modifier = Modifier, status: String = "", onStatus: (() -> Unit)? = null, actions: @Composable () -> Unit = {}) {
+fun PageHeader(title: String, modifier: Modifier = Modifier, status: String = "", onStatus: (() -> Unit)? = null, statusColor: Color = Palette.Faint, actions: @Composable () -> Unit = {}) {
     Row(
         modifier.fillMaxWidth().heightIn(min = 56.dp).padding(start = 20.dp, end = 10.dp, top = 6.dp, bottom = 4.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -41,7 +42,7 @@ fun PageHeader(title: String, modifier: Modifier = Modifier, status: String = ""
                 Text(
                     status,
                     style = Type.small,
-                    color = Palette.Faint,
+                    color = statusColor,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = if (onStatus != null) Modifier.pressable(onStatus) else Modifier,

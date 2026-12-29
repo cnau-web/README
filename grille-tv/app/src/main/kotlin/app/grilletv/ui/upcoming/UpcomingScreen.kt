@@ -76,7 +76,7 @@ fun UpcomingScreen(model: MainViewModel, onOpen: (Card) -> Unit) {
     LazyColumn(Modifier.fillMaxSize(), list, PaddingValues(top = layout.top, bottom = layout.bottom + 24.dp)) {
         item("titre") {
             Column {
-                PageHeader("À venir", status = "Nouveautés et temps forts des prochains jours") { StyleSwitch(style) { chosen -> model.change { it.copy(cardStyle = chosen) } } }
+                PageHeader("À venir", status = "Temps forts et nouveautés") { StyleSwitch(style) { chosen -> model.change { it.copy(cardStyle = chosen) } } }
                 LazyRow(contentPadding = PaddingValues(horizontal = 20.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(vertical = 6.dp)) {
                     item("pays") { CountrySwitch(settings.country) { model.setCountry(it) } }
                     item("journée") { Pill("Toute la journée", !evenings, { model.showUpcomingEvenings(false) }) }

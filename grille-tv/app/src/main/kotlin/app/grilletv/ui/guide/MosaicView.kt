@@ -56,9 +56,10 @@ fun MosaicView(
     modifier: Modifier = Modifier,
     bottom: Dp = 0.dp,
 ) {
+    // Sur un téléphone, même étroit : trois, deux ou une image de front.
     val minimum = when (density) {
-        Density.COMPACT -> 116.dp
-        Density.COMFORT -> 164.dp
+        Density.COMPACT -> 100.dp
+        Density.COMFORT -> 150.dp
         Density.LARGE -> 300.dp
     }
     LazyVerticalGrid(

@@ -11,19 +11,25 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.BasicText
+import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -45,6 +51,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import app.grilletv.ui.theme.Icons
 import app.grilletv.ui.theme.Palette
 import app.grilletv.ui.theme.Type
@@ -119,21 +126,34 @@ fun IconAction(icon: ImageVector, label: String, onClick: () -> Unit, modifier: 
 }
 
 @Composable
-fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, primary: Boolean = true) {
+fun MainButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVector? = null, primary: Boolean = true, hint: String? = null) {
     Row(
         modifier
             .height(46.dp)
             .clip(RoundedCornerShape(14.dp))
             .background(if (primary) Palette.Amber else Palette.Seat)
-            .clickable(role = Role.Button, onClick = onClick)
-            .padding(horizontal = 18.dp),
+            .clickable(role = Role.Button, onClickLabel = hint, onClick = onClick)
+            .padding(horizontal = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+        horizontalArrangement = Arrangement.spacedBy(7.dp, Alignment.CenterHorizontally),
     ) {
         val color = if (primary) Palette.Night else Palette.Screen
-        if (icon != null) Icon(icon, null, Modifier.size(19.dp), tint = color)
-        Text(text, style = Type.card, color = color, maxLines = 1)
+        if (icon != null) Icon(icon, null, Modifier.size(18.dp), tint = color)
+        // Sur un petit écran ou en gros caractères, le texte se resserre plutôt que d'être coupé.
+        BasicText(text, style = Type.card.copy(color = color), maxLines = 1, softWrap = false, autoSize = TextAutoSize.StepBased(10.sp, Type.card.fontSize, 0.5.sp))
     }
+}
+
+/** Voile sous les touches de navigation d'Android : le texte qui défile ne s'y mêle pas. */
+@Composable
+fun BoxScope.NavigationScrim(color: Color) {
+    Spacer(
+        Modifier
+            .align(Alignment.BottomCenter)
+            .fillMaxWidth()
+            .windowInsetsBottomHeight(WindowInsets.navigationBars)
+            .background(Brush.verticalGradient(0f to color.copy(alpha = 0f), 0.4f to color.copy(alpha = 0.9f), 1f to color)),
+    )
 }
 
 /** Étiquette posée sur une affiche. */

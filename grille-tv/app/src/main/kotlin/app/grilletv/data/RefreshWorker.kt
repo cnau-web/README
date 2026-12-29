@@ -23,6 +23,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
     companion object {
         private const val NAME = "guides"
 
+        /** En arrière-plan, uniquement en Wi-Fi : une mise à jour complète pèse près de 20 Mo. */
         fun schedule(context: Context, settings: Settings) {
             val manager = WorkManager.getInstance(context)
             if (!settings.backgroundUpdates) {
@@ -30,7 +31,7 @@ class RefreshWorker(context: Context, parameters: WorkerParameters) : CoroutineW
                 return
             }
             val constraints = Constraints.Builder()
-                .setRequiredNetworkType(if (settings.mobileData) NetworkType.CONNECTED else NetworkType.UNMETERED)
+                .setRequiredNetworkType(NetworkType.UNMETERED)
                 .setRequiresBatteryNotLow(true)
                 .build()
             val request = PeriodicWorkRequestBuilder<RefreshWorker>(1, TimeUnit.HOURS, 20, TimeUnit.MINUTES).setConstraints(constraints).build()

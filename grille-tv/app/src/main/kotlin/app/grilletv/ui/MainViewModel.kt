@@ -1,6 +1,7 @@
 package app.grilletv.ui
 
 import android.app.Application
+import android.os.SystemClock
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import app.grilletv.GrilleApp
@@ -26,6 +27,9 @@ import app.grilletv.core.streaming.TitleKind
 import app.grilletv.data.Settings
 import app.grilletv.ui.guide.Moment
 import app.grilletv.ui.guide.TimelineState
+import java.io.IOException
+import java.time.LocalDate
+import java.time.LocalTime
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -40,17 +44,17 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.distinctUntilChangedBy
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
-import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import java.io.IOException
-import java.time.LocalDate
-import java.time.LocalTime
 
 /** Chaînes affichées par le guide, avec de quoi savoir pourquoi la liste serait vide. */
 class GuideContent(val schedule: Schedule, val channels: List<Channel>, val filter: ChannelFilter)
@@ -83,6 +87,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     init {
         viewModelScope.launch(Dispatchers.IO) { graph.lookup.load() }
+        viewModelScope.launch {
+            graph.settings.state.distinctUntilChangedBy { it.backgroundUpdates }.collect { getApplication<GrilleApp>().scheduleUpdates() }
+        }
         viewModelScope.launch {
             while (true) {
                 delay(60_000L - TvClock.millis() % 60_000L + 20)
@@ -153,20 +160,29 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val country = settings.map { it.country }.distinctUntilChanged()
 
-    /** Nouvelles affiches reconnues, regroupées pour ne pas recomposer l'écran à chaque réponse. */
-    private val titleRevision: Flow<Int> = graph.lookup.revision.onEach { delay(700) }
+    /**
+     * Une sélection, reprise à mesure que des affiches sont reconnues. Un calcul commencé va toujours à son terme,
+     * sans quoi les premières réponses du réseau le relanceraient sans cesse ; les suivants lui laissent du répit.
+     */
+    private fun <T> refined(select: () -> T): Flow<T> = flow {
+        graph.lookup.revision.collect {
+            val started = SystemClock.elapsedRealtime()
+            emit(select())
+            delay(((SystemClock.elapsedRealtime() - started) * 3).coerceAtLeast(700))
+        }
+    }
 
     private fun picks(schedule: Schedule) = Picks(schedule, TvClock.today(Format.zone).year) { graph.lookup.known(it) }
 
-    val evening: StateFlow<Evening?> = combine(schedule, today, _eveningOffset, country, titleRevision) { schedule, today, offset, country, _ ->
-        if (schedule.isEmpty) null else Triple(schedule, today.plusDays(offset.toLong()), country)
-    }.mapLatest { request -> request?.let { (schedule, day, country) -> picks(schedule).evening(day, country) } }
+    val evening: StateFlow<Evening?> = combine(schedule, today, _eveningOffset, country) { schedule, today, offset, country ->
+        Request(schedule, today.plusDays(offset.toLong()), country, true)
+    }.flatMapLatest { r -> if (r.schedule.isEmpty) flowOf(null) else refined { picks(r.schedule).evening(r.day, r.country) } }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
-    val upcoming: StateFlow<Upcoming?> = combine(schedule, today, _upcomingEvenings, country, titleRevision) { schedule, today, evenings, country, _ ->
-        if (schedule.isEmpty) null else Request(schedule, today, country, evenings)
-    }.mapLatest { r -> r?.let { picks(it.schedule).upcoming(TvClock.minute(it.day.plusDays(1), LocalTime.of(6, 0)), it.country, it.evenings) } }
+    val upcoming: StateFlow<Upcoming?> = combine(schedule, today, _upcomingEvenings, country) { schedule, today, evenings, country ->
+        Request(schedule, today, country, evenings)
+    }.flatMapLatest { r -> if (r.schedule.isEmpty) flowOf(null) else refined { picks(r.schedule).upcoming(TvClock.minute(r.day.plusDays(1), LocalTime.of(6, 0)), r.country, r.evenings) } }
         .flowOn(Dispatchers.Default)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
 
@@ -300,8 +316,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val search: StateFlow<SearchState> = _search.asStateFlow()
 
     fun search(text: String) {
+        if (text == query.value) return
         query.value = text
-        _search.update { it.copy(query = text) }
+        _search.update { it.copy(query = text, searching = text.trim().length >= 2) }
     }
 
     init {
@@ -317,8 +334,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                     val found = schedule.search(text, now.value)
                     if (adult) found else SearchResult(found.channels.filter { !it.hasTheme(Theme.ADULT) }, found.hits.filter { !it.programme.channel.hasTheme(Theme.ADULT) })
                 }
-                _search.update { it.copy(result = result, searching = false) }
-                if (text.length < 3) return@mapLatest
+                val more = text.length >= 3
+                _search.update { it.copy(result = result, titles = if (more) it.titles else emptyList(), searching = more) }
+                if (!more) return@mapLatest
                 delay(450)
                 val titles = try {
                     withContext(Dispatchers.IO) { graph.api.search(text, settings.value.streamingRegion, setOf(TitleKind.MOVIE, TitleKind.SHOW), 12) }
@@ -327,7 +345,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 } catch (e: IllegalArgumentException) {
                     emptyList()
                 }
-                _search.update { it.copy(titles = titles) }
+                _search.update { it.copy(titles = titles, searching = false) }
             }.collect { }
         }
     }
