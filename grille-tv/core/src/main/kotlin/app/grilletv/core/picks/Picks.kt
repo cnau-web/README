@@ -32,7 +32,6 @@ enum class Badge(val label: String) {
     RECENT("Récent"),
     LIVE("Direct"),
     ACCLAIMED("Très bien noté"),
-    EVENT("Événement"),
 }
 
 /** Un programme retenu, avec toutes ses diffusions de la période. */

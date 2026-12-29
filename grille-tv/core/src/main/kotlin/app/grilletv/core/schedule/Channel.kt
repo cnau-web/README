@@ -26,7 +26,6 @@ class Channel(
     private val end = guide.endProgramme(index)
 
     val programmeCount: Int get() = end - first
-    val guideStart: Int get() = if (first < end) guide.starts[first] else 0
     val guideEnd: Int get() = if (first < end) guide.stops[end - 1] else 0
 
     fun hasTheme(theme: Theme): Boolean = identity.themeBits and theme.bit != 0

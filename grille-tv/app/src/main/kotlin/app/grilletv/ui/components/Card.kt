@@ -13,6 +13,7 @@ import app.grilletv.core.streaming.Platform
 import app.grilletv.core.streaming.StreamingPicks
 import app.grilletv.core.streaming.Title
 import app.grilletv.core.streaming.TitleKind
+import app.grilletv.core.streaming.smallPoster
 import app.grilletv.ui.Format
 import app.grilletv.ui.kindLabel
 import app.grilletv.ui.kindLine
@@ -45,7 +46,7 @@ class Card(
     val rank: Int = 0,
     val target: Target,
 ) {
-    val image: String get() = portrait.ifEmpty { landscape }
+    val image: String get() = smallPoster(portrait).ifEmpty { landscape }
     val wide: String get() = landscape.ifEmpty { portrait }
 }
 

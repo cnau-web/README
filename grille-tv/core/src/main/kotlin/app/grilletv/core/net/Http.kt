@@ -48,8 +48,6 @@ object Http {
     suspend fun OkHttpClient.postJson(url: String, body: String): String =
         text(Request.Builder().url(url).post(body.toRequestBody(JSON)).build())
 
-    suspend fun OkHttpClient.getText(url: String): String = text(Request.Builder().url(url).build())
-
     private suspend fun OkHttpClient.text(request: Request): String = newCall(request).await().use { response ->
         if (!response.isSuccessful) throw HttpException(response.code, request.url.host)
         response.body.string()

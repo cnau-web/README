@@ -41,7 +41,6 @@ import app.grilletv.ui.theme.Icons
 import app.grilletv.ui.theme.Palette
 import app.grilletv.ui.theme.Type
 import kotlinx.coroutines.CancellationException
-import java.time.LocalDate
 
 /** Ce que l'on sait d'un titre, du plus immédiat au plus complet. */
 internal class Known(val title: Title?, val searching: Boolean)

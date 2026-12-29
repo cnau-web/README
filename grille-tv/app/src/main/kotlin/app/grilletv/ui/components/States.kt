@@ -100,5 +100,3 @@ fun UpdateLine(progress: Float?, checking: Boolean, modifier: Modifier = Modifie
     }
 }
 
-@Composable
-fun Gap(width: Dp) = Spacer(Modifier.width(width))

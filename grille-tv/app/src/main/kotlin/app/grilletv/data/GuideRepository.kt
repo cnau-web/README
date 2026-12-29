@@ -79,8 +79,6 @@ class GuideRepository(
         }
     }
 
-    suspend fun awaitOpened() = opened.join()
-
     private suspend fun publish() = withContext(Dispatchers.Default) {
         lock.withLock { _schedule.value = Schedule.of(LinkedHashMap(guides), settings.value.firstCountry) }
     }

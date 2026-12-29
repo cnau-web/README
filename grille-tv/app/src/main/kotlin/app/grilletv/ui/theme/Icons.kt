@@ -48,7 +48,6 @@ object Icons {
     val AddToCalendar = icon("Ajouter à l'agenda", CALENDAR, "M8 2.500v4", "M16 2.500v4", "M3 10h18", "M12 12.800v5", "M9.500 15.300h5")
     val Hide = icon("Masquer", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M8 12h8")
     val Refresh = icon("Mettre à jour", "M20.500 12a8.500 8.500 0 1 1-2.500-6l2.500 2.500", "M20.500 3.500v5h-5")
-    val Clock = icon("Heure", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M12 7.500V12l3 2")
     val External = icon("Ouvrir", "M14.500 4h5.500v5.500", "M20 4l-9 9", "M18 14v4a2.500 2.500 0 0 1-2.500 2.500H6.500A2.500 2.500 0 0 1 4 18V8.500A2.500 2.500 0 0 1 6.500 6H10.500")
     val Check = icon("Choisi", "M4.500 12.500l5 5L19.500 7", width = 2.3f)
     val Info = icon("Information", "M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18z", "M12 16v-4.500", "M12 8h.010", width = 2f)

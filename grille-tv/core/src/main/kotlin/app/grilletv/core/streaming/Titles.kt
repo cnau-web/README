@@ -122,10 +122,10 @@ data class Title(
 
     val backdrop: String get() = backdrops.firstOrNull().orEmpty()
 
-    /** Même affiche en plus petit, pour les rangées et les listes. */
-    val smallPoster: String get() = poster.replace("/s718/", "/s592/")
-
     /** Où le voir sans payer à l'unité, une plateforme n'étant citée qu'une fois. */
     val streaming: List<Offer>
         get() = offers.filter { it.kind == OfferKind.SUBSCRIPTION || it.kind == OfferKind.FREE || it.kind == OfferKind.ADS }.distinctBy { it.platform }
 }
+
+/** La même affiche en version allégée, suffisante dans les rangées et les listes. */
+fun smallPoster(url: String): String = url.replace("/s718/", "/s592/")

@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.defaultMinSize
@@ -236,8 +235,6 @@ fun ProgressLine(progress: Float, modifier: Modifier = Modifier, color: Color = 
     }
 }
 
-@Composable
-fun RowScope.Push() = Spacer(Modifier.weight(1f))
 
 /** Éteint le bord droit d'une rangée qui se poursuit sous le bouton voisin. */
 fun Modifier.fadingEnd(width: Dp = 24.dp): Modifier = drawWithContent {

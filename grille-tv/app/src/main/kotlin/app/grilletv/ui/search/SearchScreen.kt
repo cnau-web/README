@@ -63,7 +63,6 @@ import app.grilletv.ui.kindLine
 import app.grilletv.ui.theme.Icons
 import app.grilletv.ui.theme.Palette
 import app.grilletv.ui.theme.Type
-import java.time.LocalDate
 
 /** Un seul champ pour tout : chaînes, programmes, acteurs, et titres des plateformes. */
 @Composable

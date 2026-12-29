@@ -37,8 +37,6 @@ import app.grilletv.core.source.GuideSource
 import app.grilletv.core.streaming.Region
 import app.grilletv.core.sync.SourceStatus
 import app.grilletv.data.CardStyle
-import app.grilletv.data.Density
-import app.grilletv.data.GuideMode
 import app.grilletv.ui.Format
 import app.grilletv.ui.Links
 import app.grilletv.ui.LocalLayout
