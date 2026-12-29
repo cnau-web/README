@@ -78,6 +78,7 @@ class MatchStore(
     }
 
     val size: Int get() = matches.size
+    val isEmpty: Boolean get() = matches.isEmpty()
 
     private companion object {
         const val DAY = 86_400_000L

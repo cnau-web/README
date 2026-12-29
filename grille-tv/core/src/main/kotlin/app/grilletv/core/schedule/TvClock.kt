@@ -27,4 +27,27 @@ object TvClock {
 
     /** Jour « télévisuel » : une soirée se prolonge jusqu'à 1 h du matin. */
     fun eveningDay(minute: Int): LocalDate = day(minute - 60)
+
+    /** Même jour que [eveningDay], compté depuis le 1er janvier 1970. */
+    fun eveningNumber(minute: Int): Int = (minute - 60).let { (it + offset(it)).floorDiv(DAY) }
+
+    /** Minute de la journée, de 0 à 1439, sans créer d'objet : les sélections la demandent pour chaque programme. */
+    fun minuteOfDay(minute: Int): Int = (minute + offset(minute)).mod(DAY)
+
+    private const val DAY = 24 * 60
+
+    /** L'heure légale ne change que deux fois par an : on retient le décalage et la période où il s'applique. */
+    private class Offset(val from: Int, val to: Int, val minutes: Int)
+
+    @Volatile
+    private var lastOffset = Offset(0, 0, 0)
+
+    private fun offset(minute: Int): Int {
+        val last = lastOffset
+        if (minute >= last.from && minute < last.to) return last.minutes
+        val instant = Instant.ofEpochSecond(minute * 60L)
+        val from = ZONE.rules.previousTransition(instant.plusSeconds(1))?.let { (it.toEpochSecond() / 60).toInt() } ?: Int.MIN_VALUE
+        val to = ZONE.rules.nextTransition(instant)?.let { (it.toEpochSecond() / 60).toInt() } ?: Int.MAX_VALUE
+        return Offset(from, to, ZONE.rules.getOffset(instant).totalSeconds / 60).also { lastOffset = it }.minutes
+    }
 }

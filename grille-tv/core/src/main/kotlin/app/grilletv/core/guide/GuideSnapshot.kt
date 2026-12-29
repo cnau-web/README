@@ -17,7 +17,7 @@ class GuideSnapshot private constructor(private val data: ByteBuffer) {
     val channelCount: Int
     val programmeCount: Int
     val infoCount: Int
-    private val stringCount: Int
+    internal val stringCount: Int
 
     private val channelIdsAt: Int
     private val channelNamesAt: Int
@@ -89,7 +89,8 @@ class GuideSnapshot private constructor(private val data: ByteBuffer) {
     /** Identifiant commun à tous les programmes de même titre dans ce guide. */
     fun titleId(info: Int): Int = int(info, GuideBuilder.I_FOLDED)
     fun foldedTitle(info: Int): String = string(titleId(info))
-    fun episodeTitle(info: Int): String = string(int(info, GuideBuilder.I_EPISODE_TITLE))
+    fun episodeTitle(info: Int): String = string(episodeTitleId(info))
+    internal fun episodeTitleId(info: Int): Int = int(info, GuideBuilder.I_EPISODE_TITLE)
     fun description(info: Int): String = string(int(info, GuideBuilder.I_DESCRIPTION))
     fun hasDescription(info: Int): Boolean = int(info, GuideBuilder.I_DESCRIPTION) != 0
     fun image(info: Int): String = string(int(info, GuideBuilder.I_IMAGE))
@@ -143,6 +144,14 @@ class GuideSnapshot private constructor(private val data: ByteBuffer) {
             i++
         }
         return -1
+    }
+
+    /** Compare le début d'un texte sans le décoder. */
+    internal fun startsWith(id: Int, prefix: ByteArray): Boolean {
+        val from = blobAt + data.getInt(offsetsAt + id * 4)
+        if (blobAt + data.getInt(offsetsAt + id * 4 + 4) - from < prefix.size) return false
+        for (i in prefix.indices) if (data.get(from + i) != prefix[i]) return false
+        return true
     }
 
     internal fun byteAt(id: Int, position: Int): Byte = data.get(blobAt + data.getInt(offsetsAt + id * 4) + position)

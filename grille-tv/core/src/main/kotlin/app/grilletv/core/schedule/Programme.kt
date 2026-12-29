@@ -16,13 +16,18 @@ class Programme(
     val stop: Int = guide.stops[index]
     val minutes: Int get() = stop - start
 
-    val title: String by lazy(LazyThreadSafetyMode.NONE) { guide.title(info) }
-    val foldedTitle: String get() = guide.foldedTitle(info)
-    val episodeTitle: String get() = guide.episodeTitle(info)
+    // Ni « lazy » ni délégué : une sélection crée des dizaines de milliers de ces objets.
+    private var knownTitle: String? = null
+    private var knownBilling: Billing? = null
 
-    private val billing: Billing by lazy(LazyThreadSafetyMode.NONE) {
-        if (genre == Genre.SPORT) Billing.of(title, episodeTitle) else Billing(title, episodeTitle)
-    }
+    val title: String get() = knownTitle ?: guide.title(info).also { knownTitle = it }
+    val foldedTitle: String get() = guide.foldedTitle(info)
+    internal val titleId: Int get() = guide.titleId(info)
+    val episodeTitle: String get() = guide.episodeTitle(info)
+    internal val episodeTitleId: Int get() = guide.episodeTitleId(info)
+
+    private val billing: Billing
+        get() = knownBilling ?: (if (genre == Genre.SPORT) Billing.of(title, episodeTitle) else Billing(title, episodeTitle)).also { knownBilling = it }
 
     /** Ce qu'on annonce : l'affiche d'un match, le titre pour tout le reste. */
     val headline: String get() = billing.headline

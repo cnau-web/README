@@ -13,6 +13,8 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import java.time.LocalDate
+import java.time.LocalTime
 
 class ScheduleTest {
 
@@ -100,5 +102,17 @@ class ScheduleTest {
         assertEquals("dans l'ordre choisi", listOf("Canal+", "TF1"), names(ChannelFilter(favouritesOnly = true), listOf("fr:CanalPlus.fr", "fr:TF1.fr", "disparue")))
         assertTrue("sans programme, une chaîne n'encombre pas la grille", "France 3 Bretagne" !in names(ChannelFilter()))
         assertNotNull(all.channels.find { it.name == "France 3 Bretagne" })
+    }
+
+    @Test
+    fun `les raccourcis de l'horloge donnent la même heure que le calendrier`() {
+        val start = TvClock.minute(LocalDate.of(2026, 1, 1), LocalTime.MIDNIGHT)
+        // Deux ans, donc quatre changements d'heure, parcourus dans un ordre quelconque.
+        val minutes = (0 until 2 * 365 * 24 * 4).map { start + it * 15 }.shuffled(java.util.Random(7))
+        for (m in minutes) {
+            val time = TvClock.time(m)
+            assertEquals(time.hour * 60 + time.minute, TvClock.minuteOfDay(m))
+            assertEquals(TvClock.eveningDay(m).toEpochDay(), TvClock.eveningNumber(m).toLong())
+        }
     }
 }

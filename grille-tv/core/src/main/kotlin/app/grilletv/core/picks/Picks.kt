@@ -42,6 +42,12 @@ class Pick(
     val badges: List<Badge>,
 ) {
     val key: String get() = programme.key
+
+    /** Ce que deux diffusions d'un même programme ont en commun. */
+    internal val group: String by lazy(LazyThreadSafetyMode.PUBLICATION) {
+        // Deux matchs portent le même titre (« Football : Ligue 1 ») : c'est l'affiche qui les distingue.
+        programme.genre.ordinal.toString() + ":" + if (programme.genre == Genre.SPORT) Folding.fold(programme.headline) else programme.foldedTitle
+    }
 }
 
 class Evening(
@@ -78,11 +84,16 @@ class Upcoming(
  * le genre, l'exposition de la chaîne, l'horaire, la nouveauté et, quand on la connaît,
  * l'appréciation du public.
  */
-class Picks(
-    private val schedule: Schedule,
-    private val currentYear: Int,
-    private val facts: (Programme) -> TitleFacts? = { null },
+class Picks private constructor(
+    val schedule: Schedule,
+    val currentYear: Int,
+    private val facts: (Programme) -> TitleFacts?,
+    private val matches: Lazy<Map<String, Int>>,
 ) {
+    constructor(schedule: Schedule, currentYear: Int, facts: (Programme) -> TitleFacts? = { null }) : this(schedule, currentYear, facts, lazy { firstMatches(schedule) })
+
+    /** Les mêmes règles sans l'avis du public : ces choix-là ne bougent pas à mesure que des titres sont reconnus. */
+    val unadvised: Picks by lazy { Picks(schedule, currentYear, { null }, matches) }
 
     fun evening(day: LocalDate, country: Country? = null): Evening {
         val from = TvClock.minute(day, LocalTime.of(20, 15))
@@ -129,10 +140,9 @@ class Picks(
             var position = channel.positionAt(from)
             if (position < 0) continue
             while (position < channel.programmeCount) {
-                val p = channel.programme(position++)
-                if (p.start < from) continue
-                if (eveningOnly && TvClock.time(p.start).hour.let { it < 20 && it > 0 }) continue
-                candidate(p)?.let { candidates.add(it) }
+                val start = channel.startOf(position)
+                if (start >= from && !(eveningOnly && TvClock.minuteOfDay(start) in 60 until 20 * 60)) candidate(channel.programme(position))?.let { candidates.add(it) }
+                position++
             }
         }
         val picks = merge(candidates)
@@ -144,27 +154,20 @@ class Picks(
         val shows = spread(picks.filter { it.programme.genre == Genre.ENTERTAINMENT }, 16, 3)
 
         // L'agenda jour par jour reprend chaque diffusion phare, pas seulement la première.
-        val byDay = candidates.groupBy { TvClock.eveningDay(it.programme.start) }.toSortedMap()
-        val days = byDay.map { (day, list) -> DayPicks(day, spread(merge(list), 12, 1)) }.filter { it.picks.size >= 3 }
+        val byDay = candidates.groupBy { TvClock.eveningNumber(it.programme.start) }.toSortedMap()
+        val days = byDay.map { (day, list) -> DayPicks(LocalDate.ofEpochDay(day.toLong()), spread(merge(list), 12, 1)) }.filter { it.picks.size >= 3 }
         return Upcoming(newSeries, films, sport, documentaries, shows, days)
     }
 
-    private fun eligible(country: Country?): List<Channel> = schedule.channels.filter { c ->
-        !c.identity.echo && c.programmeCount > 0 && (country == null || c.country == country) && c.identity.themes[0] !in EXCLUDED
-    }
+    private fun eligible(country: Country?): List<Channel> = eligible(schedule, country)
 
-    /** Note un programme, ou l'écarte. */
+    /** Note un programme, ou l'écarte. Des dizaines de milliers y passent : les vérifications les plus rapides viennent d'abord. */
     private fun candidate(p: Programme): Pick? {
-        if (p.isFiller) return null
+        val minutes = p.minutes
+        if (minutes < 25 || minutes > 330 || p.isFiller) return null
         val genre = p.genre
         if (genre == Genre.OTHER || genre == Genre.NEWS || genre == Genre.KIDS || genre == Genre.ADULT) return null
-        val minutes = p.minutes
-        if (minutes < 25 || minutes > 330) return null
-        val title = p.foldedTitle
-        if (title.length < 2 || GENERIC.matches(title)) return null
-        // « M+ Deportes 4 », hors antenne, n'annonce que son propre nom.
-        val station = Folding.fold(p.channel.name)
-        if (title.startsWith(station) && title.length <= station.length + 2) return null
+        if (Words.isVague(p) || p.channel.isNamedLikeStation(p)) return null
 
         val badges = ArrayList<Badge>()
         val known = facts(p)
@@ -215,7 +218,7 @@ class Picks(
                 if (p.episode >= 80) score -= 9f
             }
             Genre.SPORT -> {
-                if (SPORT_TALK.containsMatchIn(title) || SPORT_TALK.containsMatchIn(Folding.fold(p.episodeTitle))) return null
+                if (Words.isSportTalk(p)) return null
                 if (minutes < 75) score -= 12f
                 if (p.isLive) {
                     score += 12f
@@ -225,8 +228,8 @@ class Picks(
                     if (spain) score -= 14f
                     if (p.start > firstShown(p) + 45) score -= 14f
                 }
-                if (BIG_EVENTS.containsMatchIn(title)) score += 10f
-                if (CURIOSITIES.containsMatchIn(title)) score -= 14f
+                if (Words.isBigEvent(p)) score += 10f
+                if (Words.isCuriosity(p)) score -= 14f
                 if (p.isRerun) score -= 12f
             }
             Genre.DOCUMENTARY -> if (minutes < 45) score -= 8f
@@ -247,22 +250,7 @@ class Picks(
         return Pick(p, listOf(p), score, badges)
     }
 
-    /** Première diffusion de chaque match, dans tout le guide. */
-    private val firstMatches: Map<String, Int> by lazy {
-        val out = HashMap<String, Int>()
-        for (channel in eligible(null)) {
-            if (!channel.hasTheme(Theme.SPORT) && channel.identity.prestige < 9) continue
-            for (position in 0 until channel.programmeCount) {
-                val p = channel.programme(position)
-                if (p.genre == Genre.SPORT && p.minutes >= 60) out.merge(matchKey(p), p.start) { a, b -> minOf(a, b) }
-            }
-        }
-        out
-    }
-
-    private fun firstShown(p: Programme): Int = firstMatches[matchKey(p)] ?: p.start
-
-    private fun matchKey(p: Programme): String = p.foldedTitle + ":" + p.episodeTitle
+    private fun firstShown(p: Programme): Int = matches.value[matchKey(p)] ?: p.start
 
     /** Appréciation du public : la note ne compte que si assez de personnes ont voté. */
     private fun acclaim(f: TitleFacts): Float {
@@ -292,8 +280,7 @@ class Picks(
 
     /** La première partie de soirée commence vers 21 h 10 en France et vers 22 h en Espagne. */
     private fun slot(start: Int, spain: Boolean): Float {
-        val t = TvClock.time(start)
-        val m = t.hour * 60 + t.minute
+        val m = TvClock.minuteOfDay(start)
         return if (spain) {
             when (m) {
                 in 1290..1375 -> 14f
@@ -318,12 +305,7 @@ class Picks(
     /** Réunit les diffusions d'un même titre ; la mieux notée le représente. */
     private fun merge(candidates: List<Pick>): List<Pick> {
         val groups = LinkedHashMap<String, ArrayList<Pick>>()
-        for (c in candidates) {
-            val p = c.programme
-            // Deux matchs portent le même titre (« Football : Ligue 1 ») : c'est l'affiche qui les distingue.
-            val name = if (p.genre == Genre.SPORT) Folding.fold(p.headline) else p.foldedTitle
-            groups.getOrPut(p.genre.ordinal.toString() + ":" + name) { ArrayList() }.add(c)
-        }
+        for (c in candidates) groups.getOrPut(c.group) { ArrayList() }.add(c)
         return groups.values.map { group ->
             // Un match compte pour son direct, donc pour ses premières diffusions.
             val first = group.minOf { it.programme.start }
@@ -348,20 +330,24 @@ class Picks(
 
     private companion object {
         val EXCLUDED = setOf(Theme.ONLINE, Theme.ADULT, Theme.LOCAL, Theme.INTERNATIONAL, Theme.OVERSEAS, Theme.REGIONS)
-        val GENERIC = Regex(
-            "cine|cinema|film|films|pelicula|serie|series|sport|deportes|football|futbol|concert|concierto|musique|divertissement|documentaire|documental|magazine|" +
-                "programme.*|programacion.*|redifusion|best of|clips?|teleachat|tele ?tienda|la tienda en casa|surprises?|.*bande annonce.*",
-        )
-        val SPORT_TALK = Regex(
-            "\\b(?:mag|magazine|deporteplus|deporte plus|resume|resumen|resumenes|previa|post ?partido|highlights|zapping|best of|le club|debrief|conference de presse|multiplex|top 10|goles|noticias|" +
-                "jt|journal|histoires?|historia|documental|docu|tertulia|plateau|avant match|apres match|rediffusion|replay|lo mejor|mejores|informe|estudio|classiques?|universo valdano|tercer tiempo|" +
-                "l annee du|post de|retro|legendes?|leyendas?|sur canal|les matchs de|onze|club de|show|tour d horizon|inside|grand format|portraits?|entretien|entrevista|el dia despues|zona)\\b",
-        )
-        val CURIOSITIES = Regex("\\b(?:bucheronnage|petanque|flechettes|dards|darts|billard|billar|snooker|poker|echecs|ajedrez|peche|pesca|chasse|caza|palet|teqball|homme le plus fort|strongman)\\b")
-        val BIG_EVENTS = Regex(
-            "\\b(?:ligue des champions|champions league|liga de campeones|coupe du monde|copa del mundo|mundial|championnats? du monde|euro 20|clasico|finale?|ligue 1|laliga|la liga|" +
-                "premier league|top 14|champions cup|six nations|6 nations|nba|formule 1|formula 1|f1|grand prix|gran premio|moto ?gp|tour de france|vuelta|giro|jeux olympiques|juegos olimpicos|" +
-                "roland garros|wimbledon|open d australie|us open|supercoupe|supercopa|coupe de france|copa del rey|europa league)\\b",
-        )
+
+        fun eligible(schedule: Schedule, country: Country?): List<Channel> = schedule.channels.filter { c ->
+            !c.identity.echo && c.programmeCount > 0 && (country == null || c.country == country) && c.identity.themes[0] !in EXCLUDED
+        }
+
+        /** Première diffusion de chaque match, dans tout le guide. */
+        fun firstMatches(schedule: Schedule): Map<String, Int> {
+            val out = HashMap<String, Int>()
+            for (channel in eligible(schedule, null)) {
+                if (!channel.hasTheme(Theme.SPORT) && channel.identity.prestige < 9) continue
+                for (position in 0 until channel.programmeCount) {
+                    val p = channel.programme(position)
+                    if (p.minutes >= 60 && p.genre == Genre.SPORT) out.merge(matchKey(p), p.start) { a, b -> minOf(a, b) }
+                }
+            }
+            return out
+        }
+
+        fun matchKey(p: Programme): String = p.foldedTitle + ":" + p.episodeTitle
     }
 }

@@ -133,4 +133,23 @@ class LookupTest {
         assertNull(cache.read("clé 0"))
         assertEquals(100, cache.read("clé 19")!!.text.length)
     }
+
+    @Test
+    fun `la clé rapide est celle de la recherche complète`() {
+        val numbered = "<episode-num system=\"xmltv_ns\">1.4.</episode-num>"
+        val bodies = listOf(
+            "<title>Les Éternels (Eternals)</title><category>Film</category><date>2021</date>",
+            "<title>Œuvre sans année</title><category>Film</category>",
+            "<title>Une série</title><category>Série</category>$numbered",
+            "<title>Un documentaire</title><category>Documentaire</category><date>2019</date>",
+            "<title>Une série documentaire</title><category>Documentaire</category>$numbered",
+            "<title>Un dessin animé</title><category>Dessin animé</category>$numbered",
+            "<title>Un match</title><category>Football</category>",
+        )
+        val programmes = bodies.mapIndexed { i, body -> programme("TF1.fr", "2026122${i + 1}120000 +0100", "2026122${i + 1}140000 +0100", body) }
+        val channel = schedule(french(channel("TF1.fr"), *programmes.toTypedArray())).channel("fr:TF1.fr")!!
+        val keys = (0 until channel.programmeCount).map { TitleQuery.key(channel.programme(it)) }
+        assertEquals((0 until channel.programmeCount).map { TitleQuery.of(channel.programme(it))?.key }, keys)
+        assertEquals("films, séries et documentaires seulement", bodies.size - 1, keys.filterNotNull().distinct().size)
+    }
 }

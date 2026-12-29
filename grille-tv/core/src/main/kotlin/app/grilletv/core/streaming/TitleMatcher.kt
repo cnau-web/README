@@ -1,5 +1,6 @@
 package app.grilletv.core.streaming
 
+import app.grilletv.core.catalogue.Country
 import app.grilletv.core.guide.Folding
 import app.grilletv.core.guide.Genre
 import app.grilletv.core.schedule.Programme
@@ -32,25 +33,39 @@ class TitleQuery(
 
     /** Même titre, cherché parmi les séries plutôt que les films, ou l'inverse. */
     val other: TitleQuery? get() = if (strict || documentary) null else TitleQuery(title, region, !film, if (film) year else 0, minutes, directors, description, strict = true)
-    val key: String get() = region.code + (if (documentary) "|d|" else if (film) "|f|" else "|s|") + folded + (if (film && year > 0) "|$year" else "")
+    val key: String get() = key(region, film, documentary, folded, year)
     val kinds: Set<TitleKind> get() = setOf(if (film) TitleKind.MOVIE else TitleKind.SHOW)
 
     companion object {
         private val PARENTHESES = Regex("""\s*\(([^()]{3,})\)\s*$""")
 
         fun of(p: Programme): TitleQuery? {
-            val numbered = p.season > 0 || p.episode > 0
-            val film = when (p.genre) {
-                Genre.FILM -> true
-                Genre.SERIES -> false
-                // Dessins animés et documentaires feuilletonnés : la base les connaît comme des séries.
-                Genre.KIDS -> if (numbered) false else return null
-                Genre.DOCUMENTARY -> !numbered
-                else -> return null
-            }
-            val region = if (p.channel.country == app.grilletv.core.catalogue.Country.SPAIN) Region.SPAIN else Region.FRANCE
-            return TitleQuery(p.title, region, film, p.year, p.minutes, p.directors, p.description, documentary = film && p.genre == Genre.DOCUMENTARY, strict = numbered)
+            val film = isFilm(p) ?: return null
+            return TitleQuery(p.title, region(p), film, p.year, p.minutes, p.directors, p.description, documentary = film && p.genre == Genre.DOCUMENTARY, strict = isNumbered(p))
         }
+
+        /** La clé de [of], sans lire ni résumé ni générique : les sélections la demandent pour chaque programme. */
+        fun key(p: Programme): String? {
+            val film = isFilm(p) ?: return null
+            return key(region(p), film, film && p.genre == Genre.DOCUMENTARY, p.foldedTitle, p.year)
+        }
+
+        private fun key(region: Region, film: Boolean, documentary: Boolean, folded: String, year: Int): String =
+            region.code + (if (documentary) "|d|" else if (film) "|f|" else "|s|") + folded + (if (film && year > 0) "|$year" else "")
+
+        private fun isNumbered(p: Programme) = p.season > 0 || p.episode > 0
+
+        /** Vrai pour un film, faux pour une série, null si la base ne connaît pas ce genre de programme. */
+        private fun isFilm(p: Programme): Boolean? = when (p.genre) {
+            Genre.FILM -> true
+            Genre.SERIES -> false
+            // Dessins animés et documentaires feuilletonnés : la base les connaît comme des séries.
+            Genre.KIDS -> if (isNumbered(p)) false else null
+            Genre.DOCUMENTARY -> !isNumbered(p)
+            else -> null
+        }
+
+        private fun region(p: Programme) = if (p.channel.country == Country.SPAIN) Region.SPAIN else Region.FRANCE
     }
 }
 

@@ -36,7 +36,7 @@ class TitleLookup(
     private fun query(p: Programme): TitleQuery? = TitleQuery.of(p)
 
     /** Titre reconnu lors d'une recherche précédente, sans aucune attente. */
-    fun known(p: Programme): Title? = query(p)?.let { store.get(it.key)?.title }
+    fun known(p: Programme): Title? = if (store.isEmpty) null else TitleQuery.key(p)?.let { store.get(it)?.title }
 
     /** Cherche un titre précis, pour ouvrir sa fiche. Une erreur de réseau est transmise à l'appelant. */
     suspend fun find(p: Programme): Title? {

@@ -3,6 +3,7 @@ package app.grilletv.core.schedule
 import app.grilletv.core.catalogue.ChannelIdentity
 import app.grilletv.core.catalogue.Country
 import app.grilletv.core.catalogue.Theme
+import app.grilletv.core.guide.Folding
 import app.grilletv.core.guide.GuideSnapshot
 import app.grilletv.core.source.GuideSource
 
@@ -21,6 +22,8 @@ class Channel(
     val logo: String get() = identity.logo
     val number: Int get() = identity.number
     val platform: String get() = identity.platform
+
+    private val foldedName: ByteArray by lazy(LazyThreadSafetyMode.PUBLICATION) { Folding.fold(name).toByteArray(Charsets.UTF_8) }
 
     private val first = guide.firstProgramme(index)
     private val end = guide.endProgramme(index)
@@ -63,6 +66,10 @@ class Channel(
 
     fun startOf(position: Int): Int = guide.starts[first + position]
     fun stopOf(position: Int): Int = guide.stops[first + position]
+
+    /** « M+ Deportes 4 », hors antenne, n'annonce que son propre nom, parfois suivi d'un numéro. */
+    internal fun isNamedLikeStation(p: Programme): Boolean =
+        guide.startsWith(p.titleId, foldedName) && p.foldedTitle.length <= String(foldedName, Charsets.UTF_8).length + 2
 
     override fun toString(): String = key
 }

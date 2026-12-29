@@ -113,4 +113,29 @@ class PicksTest {
         )
         assertEquals(listOf(Badge.FIRST_EPISODE), Picks(schedule(guide), 2026).evening(day).series.single().badges)
     }
+
+    @Test
+    fun `l'avis du public ne change pas les choix de base`() {
+        val informed = Picks(schedule(fr), 2026) { p -> if (p.title == "Un vieux film") Facts(9f, 900_000) else Facts(3.1f, 120_000) }
+        fun Picks.films() = evening(day).films.map { it.programme.title to it.score }
+        assertEquals(Picks(schedule(fr), 2026).films(), informed.unadvised.films())
+    }
+
+    @Test
+    fun `reconnaît les titres trop vagues`() {
+        for (title in listOf("", "a", "film", "series", "clips", "teletienda", "tele tienda", "surprise", "programme de la nuit", "programacion regional", "la bande annonce du mois")) assertTrue(title, Words.isVague(title))
+        for (title in listOf("filmographie", "le programme", "cine mundo", "clip clap", "surprise sur prise", "bande a part", "magazine de la sante")) assertFalse(title, Words.isVague(title))
+    }
+
+    @Test
+    fun `écarte la chaîne qui n'annonce que son nom`() {
+        val guide = spanish(
+            channel("La 1 HD"),
+            programme("La 1 HD", "20261229220000 +0100", "20261230000000 +0100", film("La 1")),
+            programme("La 1 HD", "20261230220000 +0100", "20261231000000 +0100", film("La 1 y sus amigos")),
+        )
+        val picks = Picks(schedule(spanish = guide), 2026)
+        assertEquals(emptyList<String>(), picks.evening(day).films.map { it.programme.title })
+        assertEquals(listOf("La 1 y sus amigos"), picks.evening(day.plusDays(1)).films.map { it.programme.title })
+    }
 }

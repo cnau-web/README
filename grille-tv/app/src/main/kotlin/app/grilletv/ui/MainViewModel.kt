@@ -172,7 +172,14 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    private fun picks(schedule: Schedule) = Picks(schedule, TvClock.today(Format.zone).year) { graph.lookup.known(it) }
+    @Volatile
+    private var lastPicks: Picks? = null
+
+    /** Toutes les sélections d'un même guide partagent ce qu'elles y ont déjà lu. */
+    private fun picks(schedule: Schedule): Picks {
+        val year = TvClock.today(Format.zone).year
+        return lastPicks?.takeIf { it.schedule === schedule && it.currentYear == year } ?: Picks(schedule, year) { graph.lookup.known(it) }.also { lastPicks = it }
+    }
 
     val evening: StateFlow<Evening?> = combine(schedule, today, _eveningOffset, country) { schedule, today, offset, country ->
         Request(schedule, today.plusDays(offset.toLong()), country, true)
@@ -195,7 +202,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 .debounce(400)
                 .collectLatestSafely { r ->
                     if (r.schedule.isEmpty || !graph.connection.isOnline) return@collectLatestSafely
-                    val picks = Picks(r.schedule, TvClock.today(Format.zone).year)
+                    val picks = picks(r.schedule).unadvised
                     val tonight = picks.evening(r.day, r.country)
                     graph.lookup.resolve((tonight.headline + tonight.films + tonight.series + tonight.documentaries).map { it.programme })
                     val later = picks.upcoming(TvClock.minute(r.day.plusDays(1), LocalTime.of(6, 0)), r.country)
