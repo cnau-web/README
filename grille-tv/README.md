@@ -29,8 +29,9 @@ bandes-annonces, les plateformes où voir le titre et ses autres diffusions. Une
 | Affiches, notes, acteurs, plateformes | [JustWatch](https://www.justwatch.com) | en continu |
 | Séries annoncées | [TVmaze](https://www.tvmaze.com) (CC BY-SA) | en continu |
 
-L'application vérifie les guides toutes les 5 minutes lorsqu'elle est ouverte, toutes les heures en arrière-plan par Wi-Fi. Elle ne
-télécharge un guide que s'il a changé. Hors connexion, le dernier guide reste consultable.
+L'application vérifie les guides toutes les 5 minutes lorsqu'elle est ouverte et toutes les heures en arrière-plan. Elle ne
+télécharge un guide que s'il a changé. En arrière-plan, elle attend le Wi-Fi ; à l'ouverture, elle utilise aussi les données
+mobiles, sauf réglage contraire. Hors connexion, le dernier guide reste consultable.
 
 L'interface de JustWatch n'est pas destinée à un usage commercial : cette application est prévue pour un usage personnel.
 
