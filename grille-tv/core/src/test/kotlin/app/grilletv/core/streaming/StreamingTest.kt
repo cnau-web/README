@@ -47,6 +47,24 @@ class StreamingTest {
         "champInconnu":{"a":1}}}}"""
 
     @Test
+    fun `les plateformes portent le nom de leur marque`() {
+        assertEquals("Disney+", Platforms.label("Disney Plus"))
+        assertEquals("Netflix", Platforms.label("Netflix Standard with Ads"))
+        assertEquals("Movistar Plus+", Platforms.label("Movistar Plus+ Ficción Total "))
+        assertEquals("Paramount+ via Amazon", Platforms.label("Paramount+ Amazon Channel"))
+        assertEquals("Paramount+ via Apple TV", Platforms.label("Paramount Plus Apple TV channel"))
+        assertEquals("Canal VOD", Platforms.label("Canal VOD"))
+    }
+
+    @Test
+    fun `un revendeur ne compte que s'il est seul à proposer la plateforme`() {
+        fun offer(name: String) = Offer(Platforms.label(name), "", OfferKind.SUBSCRIPTION)
+        val both = Platforms.tidy(listOf(offer("Paramount Plus"), offer("Paramount+ Amazon Channel"), offer("Paramount Plus Premium")))
+        assertEquals(listOf("Paramount+"), both.map { it.platform })
+        assertEquals(listOf("Crunchyroll via Amazon"), Platforms.tidy(listOf(offer("Crunchyroll Amazon Channel"))).map { it.platform })
+    }
+
+    @Test
     fun `une fiche complète en français, avec acteurs et bandes-annonces`() {
         val t = serving(details) { api, _ -> api.details("tm1", Region.SPAIN) }!!
         assertEquals("Los Eternos", t.name)
@@ -57,11 +75,11 @@ class StreamingTest {
         assertEquals(listOf("Chloé Zhao"), t.directors)
         assertEquals(listOf("Ryan Firpo"), t.writers)
         assertEquals(listOf("États-Unis"), t.countries)
-        assertEquals("https://images.justwatch.com/backdrop/2/s1920/a.jpg", t.backdrop)
+        assertEquals("https://images.justwatch.com/backdrop/2/s1920/a.webp", t.backdrop)
         assertEquals(400_123, t.imdbVotes)
         assertEquals(61, t.scores.justWatch)
         assertEquals(4, t.chartRank)
-        assertEquals(listOf("Disney Plus"), t.streaming.map { it.platform })
+        assertEquals(listOf("Disney+"), t.streaming.map { it.platform })
         assertEquals("2027-02-01", t.offers[0].until)
         assertEquals("2027-01-15", t.releases.single().date)
         assertEquals("la version française d'abord, sans doublon ni adresse douteuse", listOf("bbbbbbbbbbb", "aaaaaaaaaaa", "x8"), t.trailers.map { it.videoId })
@@ -103,6 +121,22 @@ class StreamingTest {
                 listOf(movie("Mission : Impossible", 1996), movie("Mission : Impossible - Protocole fantôme", 2011, 133)),
             )?.name,
         )
+    }
+
+    @Test
+    fun `reconnaît les titres doubles, abrégés et chiffrés`() {
+        fun show(name: String, original: String = "") = Title(name, TitleKind.SHOW, name, original, 2010)
+        assertEquals("Familia de policías", TitleMatcher.best(TitleQuery("Blue Bloods (Familia de policías)", Region.SPAIN, false), listOf(show("Familia de policías", "Blue Bloods")))?.name)
+        assertEquals("Blue Bloods", TitleQuery("Blue Bloods (Familia de policías)", Region.SPAIN, false).text)
+        val ncis = listOf(show("NCIS : Enquêtes spéciales"), show("NCIS : Los Angeles"), show("NCIS : Hawaï"))
+        assertEquals("NCIS : Enquêtes spéciales", TitleMatcher.best(TitleQuery("NCIS", Region.FRANCE, false), ncis)?.name)
+        assertEquals("NCIS : Los Angeles", TitleMatcher.best(TitleQuery("NCIS : Los Angeles", Region.FRANCE, false), ncis)?.name)
+        assertEquals("HPI : Haut Potentiel Intellectuel", TitleMatcher.best(TitleQuery("HPI", Region.FRANCE, false), listOf(show("HPI : Haut Potentiel Intellectuel")))?.name)
+        assertEquals("Quatre mariages et un enterrement", TitleMatcher.best(TitleQuery("4 mariages et un enterrement", Region.FRANCE, true), listOf(movie("Quatre mariages et un enterrement", 1994)))?.name)
+        assertNull("un film n'est pas reconnu à son seul début", TitleMatcher.best(TitleQuery("Mission", Region.FRANCE, true), listOf(movie("Mission : Impossible", 1996))))
+        val documentary = TitleQuery("Las Vegas", Region.FRANCE, true, documentary = true)
+        assertNull("un documentaire n'est pas confondu avec un film", TitleMatcher.best(documentary, listOf(movie("Las Vegas", 1998))))
+        assertEquals("Las Vegas", TitleMatcher.best(documentary, listOf(movie("Las Vegas", 2020).copy(genres = listOf("Documentaire"))))?.name)
     }
 
     @Test
@@ -169,13 +203,55 @@ class StreamingTest {
             t("série-s3", TitleKind.SEASON, 2026, 0, 0f, "Disney Plus", since = "2026-12-25", show = "série", season = 3),
             t("bientôt retiré", TitleKind.MOVIE, 2026, 0, 3f, "Netflix", until = "2027-01-05"),
         )
-        val s = StreamingPicks.select(all, today)
-        assertEquals(listOf("série-s3", "film", "ancien"), s.top.map { it.id })
+        val s = StreamingPicks.select(all, emptyList(), today)
+        assertEquals(listOf("film", "ancien"), s.topFilms.map { it.id })
+        assertEquals(listOf("série-s3"), s.topSeries.map { it.id })
         assertEquals(listOf("série-s3", "film"), s.arrivals.map { it.id })
         assertEquals(listOf("bientôt retiré"), s.leaving.map { it.id })
         assertTrue("un film ancien n'est pas une nouveauté", s.films.none { it.id == "ancien" })
         val netflix = Platforms.ALL.first { it.label == "Netflix" }
-        assertTrue(StreamingPicks.select(all, today, netflix).series.isEmpty())
-        assertTrue(StreamingPicks.select(all, today, kind = TitleKind.SHOW).films.isEmpty())
+        assertTrue(StreamingPicks.select(all, emptyList(), today, netflix).series.isEmpty())
+        assertTrue(StreamingPicks.select(all, emptyList(), today, kind = TitleKind.SHOW).films.isEmpty())
+    }
+
+    @Test
+    fun `une ancienne saison remise en ligne ne passe pas pour une nouveauté`() {
+        val today = LocalDate.of(2026, 12, 29)
+        val offer = listOf(Offer("Prime Video", "prv", OfferKind.SUBSCRIPTION, since = "2026-12-28"))
+        val show = Title("s", TitleKind.SHOW, "Longue série", year = 2003, poster = "p", offers = offer, seasons = listOf(Season(24, "2027-02-01"), Season(23, "2026-10-14"), Season(22, "2025-10-01")))
+        val old = Title("s8", TitleKind.SEASON, "Longue série", year = 2010, releaseDate = "2010-09-21", showId = "s", seasonNumber = 8, poster = "p", offers = offer)
+        assertEquals(listOf("s"), StreamingPicks.unique(listOf(old, show), today).map { it.id })
+        assertTrue("la série est récente par sa dernière saison parue", StreamingPicks.isNew(show, today))
+        assertFalse(StreamingPicks.isNew(old, today))
+        assertTrue(StreamingPicks.select(listOf(old), emptyList(), today).arrivals.isEmpty())
+        val last = Title("s23", TitleKind.SEASON, "Longue série", year = 2026, showId = "s", seasonNumber = 23, poster = "p", offers = offer)
+        assertEquals(listOf("s23"), StreamingPicks.unique(listOf(show, last), today).map { it.id })
+    }
+
+    @Test
+    fun `les sorties à venir sont datées et classées`() {
+        val body = """{"data":{"newTitles":{"pageInfo":{"hasNextPage":false,"endCursor":"x"},"edges":[
+          {"node":{"id":"tss1","objectType":"SHOW_SEASON","content":{"title":"Saison 2","seasonNumber":2,"posterUrl":"/poster/1/s718/a.jpg","shortDescription":"Résumé de la saison.",
+            "upcomingReleases":[{"releaseDate":"2027-01-07","releaseType":"DIGITAL","label":"DATE","package":{"clearName":"HBO Max","shortName":"mxx"}},{"releaseDate":"2027-01-07","releaseType":"DIGITAL","label":"DATE","package":{"clearName":"HBO Max  Amazon Channel"}}]},
+            "show":{"id":"ts1","content":{"title":" The Pitt ","scoring":{"imdbScore":8.9,"imdbVotes":184253,"tmdbPopularity":63.8}}}}},
+          {"node":{"id":"tm2","objectType":"MOVIE","content":{"title":"Voltron","posterUrl":"/poster/2/s718/a.jpg","shortDescription":"Des lions géants.","scoring":{"tmdbPopularity":22.0},
+            "upcomingReleases":[{"releaseDate":"2027-01-01","releaseType":"DIGITAL","label":"YEAR","package":{"clearName":"Amazon Prime Video","shortName":"prv"}}]}}},
+          {"node":{"id":"tm3","objectType":"MOVIE","content":{"title":"Déjà sorti","posterUrl":"/poster/3/s718/a.jpg","upcomingReleases":[{"releaseDate":"2026-12-01","label":"DATE","package":{"clearName":"Netflix"}}]}}}]}}}"""
+        val today = LocalDate.of(2026, 12, 29)
+        val titles = serving(body) { api, _ -> api.upcoming(Region.FRANCE, listOf("nfx", "mxx"), today) }
+        assertEquals("The Pitt", titles[0].name)
+        assertEquals(listOf("HBO Max"), titles[0].releases.map { it.platform })
+        val s = StreamingPicks.select(emptyList(), titles, today)
+        assertEquals(listOf("The Pitt"), s.coming.map { it.name })
+        assertEquals(listOf("Voltron"), s.announced.map { it.name })
+        assertEquals("En 2027", s.announced[0].releases[0].period)
+        assertTrue(StreamingPicks.select(emptyList(), titles, today, Platforms.ALL.first { it.label == "Netflix" }).coming.isEmpty())
+    }
+
+    @Test
+    fun `un résumé non traduit est reconnu`() {
+        assertTrue(TitleReader.isEnglish("A year after moving to Paris for her dream job, Emily arrives at a career and romantic crossroads."))
+        assertFalse(TitleReader.isEnglish("Un an après son arrivée à Paris, Emily est à la croisée des chemins dans sa carrière et dans sa vie."))
+        assertFalse(TitleReader.isEnglish("Tras una tragedia familiar, el agente especial Tom Brandis vuelve al campo y lidera un nuevo equipo."))
     }
 }

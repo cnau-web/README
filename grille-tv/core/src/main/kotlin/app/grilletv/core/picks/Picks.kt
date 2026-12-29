@@ -2,6 +2,7 @@ package app.grilletv.core.picks
 
 import app.grilletv.core.catalogue.Country
 import app.grilletv.core.catalogue.Theme
+import app.grilletv.core.guide.Folding
 import app.grilletv.core.guide.Genre
 import app.grilletv.core.schedule.Channel
 import app.grilletv.core.schedule.Programme
@@ -115,9 +116,9 @@ class Picks(
         for (channel in eligible(country)) {
             if (channel.identity.prestige < 7 || channel.hasTheme(Theme.NEWS) || (channel.hasTheme(Theme.SPORT) && !channel.hasTheme(Theme.TNT))) continue
             val spain = channel.country == Country.SPAIN
-            val from = TvClock.minute(day, if (spain) LocalTime.of(21, 25) else LocalTime.of(20, 40))
+            val from = TvClock.minute(day, if (spain) LocalTime.of(21, 25) else LocalTime.of(20, 50))
             val to = TvClock.minute(day.plusDays(1), if (spain) LocalTime.of(1, 0) else LocalTime.of(0, 30))
-            val evening = channel.between(from, to).filter { it.start >= from - 5 && it.minutes >= 20 && !it.isFiller && it.genre != Genre.NEWS }
+            val evening = channel.between(from, to).filter { it.start >= from && it.minutes >= 20 && !it.isFiller && it.genre != Genre.NEWS }
             if (evening.isNotEmpty()) out.add(ChannelEvening(channel, evening.take(3)))
         }
         return out
@@ -162,7 +163,9 @@ class Picks(
         if (minutes < 25 || minutes > 330) return null
         val title = p.foldedTitle
         if (title.length < 2 || GENERIC.matches(title)) return null
-        if (title == app.grilletv.core.guide.Folding.fold(p.channel.name)) return null
+        // « M+ Deportes 4 », hors antenne, n'annonce que son propre nom.
+        val station = Folding.fold(p.channel.name)
+        if (title.startsWith(station) && title.length <= station.length + 2) return null
 
         val badges = ArrayList<Badge>()
         val known = facts(p)
@@ -213,13 +216,18 @@ class Picks(
                 if (p.episode >= 80) score -= 9f
             }
             Genre.SPORT -> {
-                if (SPORT_TALK.containsMatchIn(title) || SPORT_TALK.containsMatchIn(app.grilletv.core.guide.Folding.fold(p.episodeTitle))) return null
+                if (SPORT_TALK.containsMatchIn(title) || SPORT_TALK.containsMatchIn(Folding.fold(p.episodeTitle))) return null
                 if (minutes < 75) score -= 12f
                 if (p.isLive) {
                     score += 12f
                     badges.add(Badge.LIVE)
+                } else {
+                    // Le guide espagnol signale ses directs : ce qui ne l'est pas est presque toujours une rediffusion.
+                    if (spain) score -= 14f
+                    if (p.start > firstShown(p) + 45) score -= 14f
                 }
                 if (BIG_EVENTS.containsMatchIn(title)) score += 10f
+                if (CURIOSITIES.containsMatchIn(title)) score -= 14f
                 if (p.isRerun) score -= 12f
             }
             Genre.DOCUMENTARY -> if (minutes < 45) score -= 8f
@@ -239,6 +247,23 @@ class Picks(
         if (score < 34f) return null
         return Pick(p, listOf(p), score, badges)
     }
+
+    /** Première diffusion de chaque match, dans tout le guide. */
+    private val firstMatches: Map<String, Int> by lazy {
+        val out = HashMap<String, Int>()
+        for (channel in eligible(null)) {
+            if (!channel.hasTheme(Theme.SPORT) && channel.identity.prestige < 9) continue
+            for (position in 0 until channel.programmeCount) {
+                val p = channel.programme(position)
+                if (p.genre == Genre.SPORT && p.minutes >= 60) out.merge(matchKey(p), p.start) { a, b -> minOf(a, b) }
+            }
+        }
+        out
+    }
+
+    private fun firstShown(p: Programme): Int = firstMatches[matchKey(p)] ?: p.start
+
+    private fun matchKey(p: Programme): String = p.foldedTitle + ":" + p.episodeTitle
 
     /** Appréciation du public : la note ne compte que si assez de personnes ont voté. */
     private fun acclaim(f: TitleFacts): Float {
@@ -296,12 +321,14 @@ class Picks(
         val groups = LinkedHashMap<String, ArrayList<Pick>>()
         for (c in candidates) {
             val p = c.programme
-            // Deux matchs portent le même titre (« Football : Ligue 1 ») : l'affiche les distingue.
-            val match = if (p.genre == Genre.SPORT) ":" + p.episodeTitle else ""
-            groups.getOrPut(p.genre.ordinal.toString() + ":" + p.foldedTitle + match) { ArrayList() }.add(c)
+            // Deux matchs portent le même titre (« Football : Ligue 1 ») : c'est l'affiche qui les distingue.
+            val name = if (p.genre == Genre.SPORT) Folding.fold(p.headline) else p.foldedTitle
+            groups.getOrPut(p.genre.ordinal.toString() + ":" + name) { ArrayList() }.add(c)
         }
         return groups.values.map { group ->
-            val best = group.maxByOrNull { it.score }!!
+            // Un match compte pour son direct, donc pour ses premières diffusions.
+            val first = group.minOf { it.programme.start }
+            val best = group.filter { it.programme.genre != Genre.SPORT || it.programme.start <= first + 45 }.maxByOrNull { it.score }!!
             if (group.size == 1) best else Pick(best.programme, group.map { it.programme }.sortedBy { it.start }, best.score, best.badges)
         }.sortedByDescending { it.score }
     }
@@ -329,8 +356,9 @@ class Picks(
         val SPORT_TALK = Regex(
             "\\b(?:mag|magazine|deporteplus|deporte plus|resume|resumen|resumenes|previa|post ?partido|highlights|zapping|best of|le club|debrief|conference de presse|multiplex|top 10|goles|noticias|" +
                 "jt|journal|histoires?|historia|documental|docu|tertulia|plateau|avant match|apres match|rediffusion|replay|lo mejor|mejores|informe|estudio|classiques?|universo valdano|tercer tiempo|" +
-                "l annee du|retro|legendes?|leyendas?|sur canal|les matchs de|onze|club de|show|tour d horizon|inside|grand format|portraits?|entretien|entrevista|el dia despues|zona)\\b",
+                "l annee du|post de|retro|legendes?|leyendas?|sur canal|les matchs de|onze|club de|show|tour d horizon|inside|grand format|portraits?|entretien|entrevista|el dia despues|zona)\\b",
         )
+        val CURIOSITIES = Regex("\\b(?:bucheronnage|petanque|flechettes|dards|darts|billard|billar|snooker|poker|echecs|ajedrez|peche|pesca|chasse|caza|palet|teqball|homme le plus fort|strongman)\\b")
         val BIG_EVENTS = Regex(
             "\\b(?:ligue des champions|champions league|liga de campeones|coupe du monde|copa del mundo|mundial|championnats? du monde|euro 20|clasico|finale?|ligue 1|laliga|la liga|" +
                 "premier league|top 14|champions cup|six nations|6 nations|nba|formule 1|formula 1|f1|grand prix|gran premio|moto ?gp|tour de france|vuelta|giro|jeux olympiques|juegos olimpicos|" +

@@ -73,14 +73,28 @@ open class StandardDialect : Dialect {
             }
         }
         val alone = if (out.title.length < 16) PLAIN_EPISODE.matchEntire(Folding.fold(out.title)) else null
-        if (alone != null && channelName.isNotEmpty()) {
-            out.title = channelName
+        if (alone != null) {
+            // « Programa 15 », sous-titré « El Post de DAZN » : le nom de l'émission est dans le sous-titre.
+            if (out.episodeTitle.isNotEmpty()) {
+                out.title = out.episodeTitle
+                out.episodeTitle = ""
+            } else if (channelName.isNotEmpty()) {
+                out.title = channelName
+            }
             if (out.episode == 0) out.episode = alone.groupValues[1].toIntOrNull() ?: 0
         }
         if (out.description.isNotEmpty()) {
             if (out.description.indexOf('\\') >= 0) out.description = out.description.replace("\\\"", "\"").replace("\\'", "'")
-            if (out.description.length < 60 && Folding.fold(out.description) in EMPTY_TEXTS) out.description = ""
+            if (out.description.length < 60 && Folding.fold(out.description) in EMPTY_TEXTS) {
+                out.description = ""
+                // Une chaîne qui n'annonce que son propre nom n'annonce rien.
+                if (channelName.isNotEmpty() && Folding.fold(channelName).startsWith(Folding.fold(out.title))) out.filler = true
+            }
         }
+        // Android refuse les images non chiffrées, et leurs serveurs acceptent tous le https.
+        if (out.image.startsWith("http://")) out.image = "https://" + out.image.substring(7)
+        // Certaines adresses arrivent avec les barres échappées du JSON d'où elles viennent.
+        if (out.image.indexOf('\\') >= 0) out.image = out.image.replace("\\/", "/")
         out.directors = tidyPeople(out.directors)
         out.actors = tidyPeople(out.actors)
         if (out.season > 9999) out.season = 0
@@ -103,21 +117,21 @@ open class StandardDialect : Dialect {
 
     companion object {
         private val EPISODE_TEXT = Regex("""(?i)^\s*(?:S(\d{1,4}))?\s*(?:E(\d{1,5}))?""")
-        private val PLAIN_EPISODE = Regex("""(?:episodio|episode|capitulo|capitol|ep) (\d{1,5})""")
+        private val PLAIN_EPISODE = Regex("""(?:episodio|episode|capitulo|capitol|programa|ep) (\d{1,5})""")
         private val ROLE_NOTE = Regex("""\s*\((?:director|directora|r[ée]alisateur|r[ée]alisatrice|gui[oó]n|actor|actriz)\)""", RegexOption.IGNORE_CASE)
         private val EMPTY_TEXTS = setOf(
-            "sin detalles", "sin informacion", "sin descripcion", "no disponible", "le resume n est pas disponible", "aucune description",
+            "programa por determinar", "programacion por determinar", "por determinar", "sin detalles", "sin informacion", "sin descripcion", "no disponible", "le resume n est pas disponible", "aucune description",
             "resume non disponible", "pas de resume", "no description available", "no description", "description non disponible", "programme non communique",
         )
         private val LONG_WORD = Regex("""\p{Lu}{5,}""")
         private val SPACES = Regex("""\s{2,}""")
         private val FILLER = Regex(
-            "(?:fin(?: des programmes| de la programmation| de programacion| d emission)?|programmes? de (?:la )?nuit|pas de diffusion|" +
+            "(?:programa(?:cion)? por determinar|fin(?: des programmes| de la programmation| de programacion| d emission)?|programmes? de (?:la )?nuit|pas de diffusion|" +
                 "programmes? non (?:communiques?|precises?|disponibles?)|pas d information(?: disponible)?|arret de la chaine|" +
                 "interruption des programmes|programmation non communiquee|non communique|" +
                 "cierre(?: de emision)?|sin (?:programacion|emision|informacion|detalles)|programacion (?:no disponible|sin confirmar|por confirmar)|" +
                 "fin de (?:la )?emision|fin de emisiones|no hay emision|fora d emissio|carta de ajuste|" +
-                "proximo evento .*|proxima emision .*|sin eventos?.*|no hay eventos?.*|prochain (?:direct|evenement|match) .*|fin de la transmision|fuera de emision|" +
+                "disfruta de .* en movistar.*|proximo evento .*|proxima emision .*|sin eventos?.*|no hay eventos?.*|prochain (?:direct|evenement|match) .*|fin de la transmision|fuera de emision|" +
                 "off ?air|no (?:information|programme|program|data)(?: available)?|to be announced|tba|sendeschluss|signing off|close ?down)",
         )
 

@@ -76,6 +76,21 @@ class PicksTest {
     }
 
     @Test
+    fun `un match déjà passé l'après-midi n'est pas un temps fort du soir`() {
+        val match = "<title>Rugby : Top 14</title><sub-title>Toulon / Pau</sub-title><category>Rugby</category>$icon"
+        val guide = french(
+            channel("CanalPlusSport.fr"), channel("CanalPlusFoot.fr"),
+            programme("CanalPlusSport.fr", "20261229160000 +0100", "20261229180000 +0100", match),
+            programme("CanalPlusSport.fr", "20261229210000 +0100", "20261229230000 +0100", match),
+            programme("CanalPlusFoot.fr", "20261229210000 +0100", "20261229230000 +0100", "<title>Football : Ligue 1</title><sub-title>Lyon / Lens</sub-title><category>Football</category>$icon"),
+        )
+        val picks = Picks(schedule(guide), 2026)
+        assertEquals("Lyon / Lens", picks.evening(day).sport.first().programme.headline)
+        val upcoming = picks.upcoming(at("12:00")).sport.first { it.programme.headline == "Toulon / Pau" }
+        assertEquals("la première diffusion représente le match", at("16:00"), upcoming.programme.start)
+    }
+
+    @Test
     fun `soirée par chaîne`() {
         val byChannel = picks.evening(day, Country.FRANCE).byChannel
         assertEquals(listOf("TF1", "M6", "W9"), byChannel.map { it.channel.name })

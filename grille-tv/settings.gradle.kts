@@ -17,3 +17,4 @@ dependencyResolutionManagement {
 
 rootProject.name = "grille-tv"
 include(":core")
+include(":app")

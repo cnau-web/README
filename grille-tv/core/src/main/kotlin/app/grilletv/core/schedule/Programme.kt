@@ -19,6 +19,16 @@ class Programme(
     val title: String by lazy(LazyThreadSafetyMode.NONE) { guide.title(info) }
     val foldedTitle: String get() = guide.foldedTitle(info)
     val episodeTitle: String get() = guide.episodeTitle(info)
+
+    private val billing: Billing by lazy(LazyThreadSafetyMode.NONE) {
+        if (genre == Genre.SPORT) Billing.of(title, episodeTitle) else Billing(title, episodeTitle)
+    }
+
+    /** Ce qu'on annonce : l'affiche d'un match, le titre pour tout le reste. */
+    val headline: String get() = billing.headline
+
+    /** Ce qui l'accompagne : la compétition d'un match, le titre de l'épisode sinon. */
+    val context: String get() = billing.context
     val description: String get() = guide.description(info)
     val hasDescription: Boolean get() = guide.hasDescription(info)
     val image: String get() = guide.image(info)
@@ -45,6 +55,9 @@ class Programme(
     val isPremiere: Boolean get() = guide.isPremiere(info)
     val isLive: Boolean get() = guide.isLive(info)
     val isFiller: Boolean get() = guide.isFiller(info)
+
+    /** « Cine », « Film » : la chaîne réserve la case sans dire encore quel film elle passera. */
+    val isUnnamed: Boolean get() = genre == Genre.FILM && foldedTitle in UNNAMED
 
     /** Clé stable d'un affichage à l'autre, même après une mise à jour du guide. */
     val key: String get() = channel.key + "@" + start
@@ -74,4 +87,8 @@ class Programme(
     override fun equals(other: Any?): Boolean = other is Programme && other.start == start && other.channel.key == channel.key && other.info == info && other.guide === guide
     override fun hashCode(): Int = channel.key.hashCode() * 31 + start
     override fun toString(): String = "$key $title"
+
+    private companion object {
+        val UNNAMED = setOf("cine", "cinema", "pelicula", "film", "gran cine", "cine de tarde", "cine de noche", "sesion de cine")
+    }
 }

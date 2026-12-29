@@ -19,7 +19,10 @@ internal class Data(
 )
 
 @Serializable
-internal class Connection(val edges: List<Edge>? = null, val totalCount: Int? = null)
+internal class Connection(val edges: List<Edge>? = null, val totalCount: Int? = null, val pageInfo: PageInfo? = null)
+
+@Serializable
+internal class PageInfo(val hasNextPage: Boolean? = null, val endCursor: String? = null)
 
 @Serializable
 internal class Edge(val node: Node? = null, val newOffer: OfferNode? = null)
@@ -36,6 +39,8 @@ internal class Node(
     val streamingCharts: Charts? = null,
     val totalSeasonCount: Int? = null,
     val totalEpisodeCount: Int? = null,
+    /** Saisons d'une série, la plus récente en premier. */
+    val seasons: List<Node>? = null,
     val offers: List<OfferNode>? = null,
     val show: Node? = null,
 )

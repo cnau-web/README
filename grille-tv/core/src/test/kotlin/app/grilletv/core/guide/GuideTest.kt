@@ -45,6 +45,8 @@ class GuideTest {
         assertEquals("les eternels", g.foldedTitle(i))
         assertEquals("Une équipe ancestrale.", g.description(i))
         assertEquals("https://exemple.fr/a.jpg", g.image(i))
+        val (h, k) = frenchInfo("<title>Essai</title><icon src=\"https://exemple.fr\\/images\\/b.jpg\"/>")
+        assertEquals("https://exemple.fr/images/b.jpg", h.image(k))
         assertTrue(g.directors(i).contains("Chloé Zhao"))
         assertTrue(g.actors(i).contains("Gemma Chan"))
         assertTrue(g.actors(i).contains("Richard Madden"))
@@ -133,7 +135,24 @@ class GuideTest {
     }
 
     @Test
+    fun `un film que la chaîne n'a pas encore nommé reste un film`() {
+        val (g, i) = spanishInfo("<title>Cine</title><desc>Programa por determinar...</desc>")
+        assertEquals(Genre.FILM, g.genre(i))
+        assertEquals("", g.description(i))
+        assertFalse(g.isFiller(i))
+    }
+
+    @Test
+    fun `le nom d'une émission numérotée se trouve dans son sous-titre`() {
+        val (g, i) = spanishInfo("<title>DIRECTO 03/01/2027 · Programa 15</title><sub-title>El Post de DAZN</sub-title><category>Deportes</category>")
+        assertEquals("El Post de DAZN", g.title(i))
+        assertEquals("", g.episodeTitle(i))
+        assertEquals(15, g.episode(i))
+    }
+
+    @Test
     fun `les bandeaux d'attente sont repérés`() {
+        assertTrue("une chaîne qui n'annonce que son nom", spanishInfo("<title>LA 1</title><desc>(Sin clasificar) Programa por determinar...</desc>").let { (g, i) -> g.isFiller(i) })
         assertTrue(spanishInfo("<title>Próximo evento el 08/01 a las 21:00</title>").let { (g, i) -> g.isFiller(i) })
         assertTrue(frenchInfo("<title>Fin des programmes</title>").let { (g, i) -> g.isFiller(i) })
         assertFalse(frenchInfo("<title>Fin de partie</title>").let { (g, i) -> g.isFiller(i) })
@@ -162,6 +181,12 @@ class GuideTest {
         assertThrows(IOException::class.java) { GuideSnapshot.open(file) }
         file.writeBytes(ByteArray(4096) { it.toByte() })
         assertThrows(IOException::class.java) { GuideSnapshot.open(file) }
+    }
+
+    @Test
+    fun `les images sont demandées en https`() {
+        val (g, i) = frenchInfo("<title>Essai</title><icon src=\"http://exemple.fr/a.jpg\"/>")
+        assertEquals("https://exemple.fr/a.jpg", g.image(i))
     }
 
     @Test

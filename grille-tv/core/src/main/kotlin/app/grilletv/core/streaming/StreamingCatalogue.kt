@@ -19,8 +19,8 @@ import java.time.LocalDate
 class StreamingLibrary(
     val savedAt: Long,
     val titles: List<Title>,
-    /** Annonces de TVmaze, plateformes et chaînes confondues. */
-    val announcements: List<Announcement> = emptyList(),
+    /** Prochaines arrivées annoncées par les plateformes. */
+    val upcoming: List<Title> = emptyList(),
 )
 
 class StreamingCatalogue(
@@ -67,18 +67,23 @@ class StreamingCatalogue(
 
         val all = codes.values.flatten().distinct()
         val requests = ArrayList<suspend () -> List<Title>>()
-        requests.add { api.titles(region, all, ranking = Ranking.POPULAR, first = 60) }
-        for (packages in codes.values) requests.add { api.titles(region, packages, minYear = today.year - 1, ranking = Ranking.POPULAR, first = 40) }
-        for (back in 0L..6L) requests.add { api.added(today.minusDays(back), region, all, first = 40) }
+        requests.add { api.titles(region, all, ranking = Ranking.POPULAR, first = 80) }
+        for (packages in codes.values) {
+            requests.add { api.titles(region, packages, minYear = today.year - 1, ranking = Ranking.POPULAR, first = 40) }
+            // Sans limite d'année, pour les nouvelles saisons de séries plus anciennes.
+            requests.add { api.titles(region, packages, ranking = Ranking.POPULAR, first = 25) }
+        }
+        for (back in 0L..6L) requests.add { api.added(today.minusDays(back), region, all, first = 80) }
+        val upcoming = async { attempt { api.upcoming(region, all, today) } }
         val titles = requests.map { request -> async { attempt(request) } }.awaitAll().flatten()
         if (titles.isEmpty()) throw failure ?: IOException("Aucune plateforme n'a répondu")
 
-        val library = StreamingLibrary(clock(), StreamingPicks.unique(titles.distinctBy { it.id }), announcements(today))
+        val library = StreamingLibrary(clock(), StreamingPicks.unique(titles.distinctBy { it.id }, today), upcoming.await())
         cache.write(key(region), json.encodeToString(StreamingLibrary.serializer(), library))
         library
     }
 
-    /** Premières annoncées pour les semaines à venir. Le calendrier complet est lourd : une fois par jour suffit. */
+    /** Séries annoncées par les chaînes et les plateformes. Le calendrier complet est lourd : une fois par jour suffit. */
     suspend fun announcements(today: LocalDate): List<Announcement> {
         val serializer = ListSerializer(Announcement.serializer())
         val saved = cache.read(ANNOUNCEMENTS)
@@ -141,7 +146,7 @@ class StreamingCatalogue(
     private companion object {
         const val DAY = 86_400_000L
         const val FRESH = 3 * 3_600_000L
-        const val FORMAT = 1
+        const val FORMAT = 2
         const val ANNOUNCEMENTS = "annonces"
     }
 }

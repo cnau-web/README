@@ -22,7 +22,6 @@ import java.util.concurrent.atomic.AtomicInteger
 class TitleLookup(
     private val api: JustWatch,
     private val store: MatchStore,
-    private val region: (Programme) -> Region? = { null },
 ) {
     private val _revision = MutableStateFlow(0)
 
@@ -82,11 +81,12 @@ class TitleLookup(
     }
 
     private suspend fun search(query: TitleQuery): Title? {
-        val candidates = api.search(query.title, query.region, query.kinds, first = 5)
-        val match = TitleMatcher.best(query, candidates)?.let(::light)
+        val match = (attempt(query) ?: query.other?.let { attempt(it) })?.let(::light)
         store.put(query.key, match)
         return match
     }
+
+    private suspend fun attempt(query: TitleQuery): Title? = TitleMatcher.best(query, api.search(query.text, query.region, query.kinds, first = 5))
 
     /** Pour une affiche, inutile de garder toutes les offres de location. */
     private fun light(t: Title): Title = t.copy(offers = t.streaming.take(6), backdrops = t.backdrops.take(2))

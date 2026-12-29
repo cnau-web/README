@@ -50,7 +50,22 @@ data class Trailer(
 data class Person(val name: String, val role: String = "", val portrait: String = "")
 
 @Serializable
-data class Release(val date: String, val platform: String = "", val code: String = "", val icon: String = "", val label: String = "")
+data class Season(val number: Int, val date: String, val episodes: Int = 0)
+
+/** Sortie annoncée, au cinéma ou sur une plateforme. */
+@Serializable
+data class Release(
+    val date: String,
+    val platform: String = "",
+    val code: String = "",
+    val icon: String = "",
+    /** « Au printemps 2027 », « En 2027 » quand le jour n'est pas encore fixé ; vide sinon. */
+    val period: String = "",
+    val cinema: Boolean = false,
+) {
+    /** Vrai si le jour exact est connu. */
+    val isDated: Boolean get() = period.isEmpty()
+}
 
 @Serializable
 data class Scores(
@@ -84,6 +99,8 @@ data class Title(
     val seasonNumber: Int = 0,
     val seasonCount: Int = 0,
     val episodeCount: Int = 0,
+    /** Dernières saisons datées d'une série, la plus récente en premier ; certaines peuvent être à venir. */
+    val seasons: List<Season> = emptyList(),
     /** Série dont cette saison fait partie. */
     val showId: String = "",
     val offers: List<Offer> = emptyList(),
@@ -104,6 +121,9 @@ data class Title(
     override val popularity: Float get() = scores.popularity
 
     val backdrop: String get() = backdrops.firstOrNull().orEmpty()
+
+    /** Même affiche en plus petit, pour les rangées et les listes. */
+    val smallPoster: String get() = poster.replace("/s718/", "/s592/")
 
     /** Où le voir sans payer à l'unité, une plateforme n'étant citée qu'une fois. */
     val streaming: List<Offer>

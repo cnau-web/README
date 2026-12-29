@@ -15,22 +15,41 @@ class TitleQuery(
     val minutes: Int = 0,
     val directors: String = "",
     val description: String = "",
+    /** Un documentaire : on n'accepte qu'un titre identique et du même genre. */
+    val documentary: Boolean = false,
+    /** Nature du programme incertaine : on n'accepte qu'un titre identique. */
+    val strict: Boolean = false,
 ) {
     val folded: String = Folding.fold(title)
-    val key: String get() = region.code + (if (film) "|f|" else "|s|") + folded + (if (film && year > 0) "|$year" else "")
+
+    /** « Blue Bloods (Familia de policías) » porte deux titres, qu'on cherche l'un et l'autre. */
+    internal val names: List<String> = PARENTHESES.find(title)?.let { m ->
+        listOf(folded, Folding.fold(title.removeRange(m.range)), Folding.fold(m.groupValues[1])).filter { it.length > 2 }.distinct()
+    } ?: listOf(folded)
+
+    /** Texte envoyé à la recherche, sans la partie entre parenthèses. */
+    val text: String get() = title.replace(PARENTHESES, " ").trim().ifEmpty { title }
+
+    /** Même titre, cherché parmi les séries plutôt que les films, ou l'inverse. */
+    val other: TitleQuery? get() = if (strict || documentary) null else TitleQuery(title, region, !film, if (film) year else 0, minutes, directors, description, strict = true)
+    val key: String get() = region.code + (if (documentary) "|d|" else if (film) "|f|" else "|s|") + folded + (if (film && year > 0) "|$year" else "")
     val kinds: Set<TitleKind> get() = setOf(if (film) TitleKind.MOVIE else TitleKind.SHOW)
 
     companion object {
+        private val PARENTHESES = Regex("""\s*\(([^()]{3,})\)\s*$""")
+
         fun of(p: Programme): TitleQuery? {
+            val numbered = p.season > 0 || p.episode > 0
             val film = when (p.genre) {
                 Genre.FILM -> true
                 Genre.SERIES -> false
                 // Dessins animés et documentaires feuilletonnés : la base les connaît comme des séries.
-                Genre.KIDS, Genre.DOCUMENTARY -> if (p.season > 0 || p.episode > 0) false else return null
+                Genre.KIDS -> if (numbered) false else return null
+                Genre.DOCUMENTARY -> !numbered
                 else -> return null
             }
             val region = if (p.channel.country == app.grilletv.core.catalogue.Country.SPAIN) Region.SPAIN else Region.FRANCE
-            return TitleQuery(p.title, region, film, p.year, p.minutes, p.directors, p.description)
+            return TitleQuery(p.title, region, film, p.year, p.minutes, p.directors, p.description, documentary = film && p.genre == Genre.DOCUMENTARY, strict = numbered)
         }
     }
 }
@@ -42,6 +61,7 @@ class TitleQuery(
 object TitleMatcher {
 
     private const val ACCEPTED = 80
+    private const val SUBTITLE = 81
 
     fun best(query: TitleQuery, candidates: List<Title>): Title? {
         var best: Title? = null
@@ -58,8 +78,16 @@ object TitleMatcher {
     }
 
     internal fun score(q: TitleQuery, t: Title): Int {
-        val likeness = maxOf(likeness(q.folded, Folding.fold(t.name)), if (t.originalName.isEmpty()) 0 else likeness(q.folded, Folding.fold(t.originalName)))
+        val candidates = listOf(t.name, t.originalName).filter { it.isNotEmpty() }
+        var likeness = q.names.maxOf { name -> candidates.maxOf { likeness(name, Folding.fold(it)) } }
+        // « HPI » et « HPI : Haut Potentiel Intellectuel » : une série porte souvent un sous-titre dans une seule des deux bases.
+        if (likeness < SUBTITLE && !q.film) {
+            val short = Folding.fold(q.title.substringBefore(':'))
+            if (candidates.any { c -> Folding.fold(c.substringBefore(':')).let { it.isNotEmpty() && it == short && (':' in c) != (':' in q.title) } }) likeness = SUBTITLE
+        }
         if (likeness == 0) return 0
+        if ((q.documentary || q.strict && q.film) && likeness < 88) return 0
+        if (q.documentary && "Documentaire" !in t.genres) return 0
         var score = likeness
         if (q.film && q.year > 0 && t.year > 0) {
             score += when (abs(q.year - t.year)) {
@@ -111,7 +139,8 @@ object TitleMatcher {
 
     private val ARTICLES = setOf("le", "la", "les", "l", "un", "une", "des", "el", "los", "las", "una", "the", "a", "de", "du", "d", "del", "et", "y", "and", "and", "film", "pelicula")
     private val NUMBERS = mapOf(
-        "ii" to "2", "iii" to "3", "iv" to "4", "v" to "5", "vi" to "6", "vii" to "7", "viii" to "8", "ix" to "9", "uno" to "1", "dos" to "2", "tres" to "3", "deux" to "2", "trois" to "3",
+        "ii" to "2", "iii" to "3", "iv" to "4", "v" to "5", "vi" to "6", "vii" to "7", "viii" to "8", "ix" to "9", "uno" to "1", "dos" to "2", "tres" to "3", "cuatro" to "4", "cinco" to "5", "seis" to "6", "siete" to "7", "ocho" to "8", "diez" to "10",
+        "deux" to "2", "trois" to "3", "quatre" to "4", "cinq" to "5", "six" to "6", "sept" to "7", "huit" to "8", "neuf" to "9", "dix" to "10", "douze" to "12",
     )
 
     private fun normal(folded: String): String {

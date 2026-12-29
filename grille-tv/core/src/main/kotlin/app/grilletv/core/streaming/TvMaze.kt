@@ -1,6 +1,5 @@
 package app.grilletv.core.streaming
 
-import app.grilletv.core.guide.Folding
 import app.grilletv.core.net.HttpException
 import app.grilletv.core.net.await
 import kotlinx.coroutines.Dispatchers
@@ -70,7 +69,7 @@ class TvMaze(
             val channel = (network ?: web)?.name ?: continue
             val country = (network ?: web)?.country?.code.orEmpty()
             // Chaînes de France et d'Espagne, et plateformes qui y sont présentes.
-            if (country != "FR" && country != "ES" && !(online && Folding.fold(channel) in WORLDWIDE)) continue
+            if (country != "FR" && country != "ES" && !(online && Platforms.fold(channel) in WORLDWIDE)) continue
             val key = "${show.id}-${episode.season}"
             if (key in out) continue
             out[key] = Announcement(
@@ -128,7 +127,7 @@ class TvMaze(
 
     private companion object {
         val WORLDWIDE = setOf(
-            "netflix", "prime video", "amazon prime video", "disney", "disney plus", "max", "hbo max", "apple tv", "apple tv plus", "paramount", "paramount plus", "crunchyroll", "skyshowtime", "hulu", "star",
+            "netflix", "prime video", "disney plus", "max", "hbo max", "apple tv", "apple tv plus", "paramount plus", "crunchyroll", "skyshowtime",
         )
     }
 }

@@ -46,7 +46,7 @@ class JustWatch(
             put("offset", 0)
             put("filter", filter(emptyList(), kinds, 0, text))
         }
-        return read(ask("GetSearchTitles", POPULAR, variables)?.popularTitles, region)
+        return read(ask("GetPopularTitles", POPULAR, variables)?.popularTitles, region)
     }
 
     /** Titres ajoutés aux plateformes à une date donnée. */
@@ -61,6 +61,24 @@ class JustWatch(
             val offer = edge.newOffer?.let { TitleReader.offer(it) } ?: return@mapNotNull title
             title.copy(offers = listOf(offer.copy(since = offer.since.ifEmpty { date.toString() })) + title.offers.filter { it.platform != offer.platform })
         }
+    }
+
+    /** Prochaines arrivées annoncées par les plateformes, de la plus proche à la plus lointaine. */
+    suspend fun upcoming(region: Region, packages: List<String>, today: LocalDate, pages: Int = 3): List<Title> {
+        val out = ArrayList<Title>()
+        var after: String? = null
+        repeat(pages) {
+            val variables = base(region, 100) {
+                put("date", today.toString())
+                put("filter", filter(packages, emptySet(), 0))
+                if (after != null) put("after", after)
+            }
+            val page = ask("GetUpcomingTitles", UPCOMING, variables)?.newTitles
+            out += read(page, region)
+            if (page?.pageInfo?.hasNextPage != true) return out
+            after = page.pageInfo.endCursor ?: return out
+        }
+        return out
     }
 
     suspend fun details(id: String, region: Region): Title? {
@@ -134,6 +152,13 @@ class JustWatch(
             streamingCharts(country: ${'$'}country) { edges { streamingChartInfo { rank trend daysInTop10 } } }
         """
 
+        private const val SEASONS = """
+            seasons(sortDirection: DESC) {
+                totalEpisodeCount
+                content(country: ${'$'}country, language: ${'$'}language) { seasonNumber originalReleaseYear originalReleaseDate }
+            }
+        """
+
         private const val CARD = """
             fragment Card on MovieOrShowOrSeason {
                 id objectType
@@ -144,7 +169,7 @@ class JustWatch(
                 }
                 $CHARTS
                 $OFFERS
-                ... on Show { totalSeasonCount }
+                ... on Show { totalSeasonCount $SEASONS }
                 ... on Season {
                     totalEpisodeCount
                     show { id objectType content(country: ${'$'}country, language: ${'$'}language) { $CONTENT originalTitle ageCertification } }
@@ -172,6 +197,25 @@ class JustWatch(
                             package { packageId clearName technicalName shortName icon(profile: S100, format: PNG) }
                         }
                         node { ...Card }
+                    }
+                }
+            }
+            $CARD
+        """.trimIndent()
+
+        val UPCOMING = """
+            query GetUpcomingTitles(${'$'}country: Country!, ${'$'}language: Language!, ${'$'}first: Int!, ${'$'}after: String, ${'$'}date: Date!, ${'$'}filter: TitleFilter) {
+                newTitles(country: ${'$'}country, date: ${'$'}date, filter: ${'$'}filter, first: ${'$'}first, after: ${'$'}after, pageType: UPCOMING, priceDrops: false) {
+                    pageInfo { hasNextPage endCursor }
+                    edges {
+                        node {
+                            ... on MovieOrShowOrSeason {
+                                content(country: ${'$'}country, language: ${'$'}language) {
+                                    upcomingReleases(releaseTypes: [DIGITAL]) { releaseDate releaseType label package { packageId clearName shortName icon(profile: S100, format: PNG) } }
+                                }
+                            }
+                            ...Card
+                        }
                     }
                 }
             }
@@ -208,7 +252,7 @@ class JustWatch(
                         $CHARTS
                         $OFFERS
                     }
-                    ... on Show { totalSeasonCount }
+                    ... on Show { totalSeasonCount $SEASONS }
                     ... on Season { totalEpisodeCount show { id objectType content(country: ${'$'}country, language: ${'$'}language) { $CONTENT originalTitle ageCertification } } }
                 }
             }

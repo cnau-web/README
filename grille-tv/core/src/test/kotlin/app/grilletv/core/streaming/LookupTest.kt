@@ -74,13 +74,13 @@ class LookupTest {
         assertEquals(2021, lookup.known(eternals)?.year)
         assertNull(lookup.known(missing))
         assertEquals(1, lookup.revision.value)
-        assertEquals("un journal n'est pas cherché", 2, calls.get())
+        assertEquals("le film introuvable est aussi cherché parmi les séries, le journal ne l'est pas", 3, calls.get())
 
         val restarted = lookup()
         assertEquals("tm1", restarted.known(eternals)?.id)
         restarted.resolve(listOf(eternals, missing))
         assertNull(restarted.find(missing))
-        assertEquals(2, calls.get())
+        assertEquals(3, calls.get())
     }
 
     @Test

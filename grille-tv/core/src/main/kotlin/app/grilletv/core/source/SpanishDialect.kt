@@ -26,6 +26,8 @@ class SpanishDialect : StandardDialect() {
         title(XmlText.clean(raw.title), out)
         subTitle(XmlText.clean(raw.subTitle), out)
         description(XmlText.clean(raw.description), out)
+        // « Cine », sans autre précision : c'est un film, que la chaîne n'a pas encore annoncé.
+        if (out.categories.isEmpty() && UNNAMED_FILM.matches(Folding.fold(out.title))) out.categories.add("Cine")
         if (out.age < 0) out.age = ageOf(raw.rating)
         if (out.stars == 0) out.stars = starsOf(raw.starRating)
         finish(out, channelName)
@@ -114,6 +116,7 @@ class SpanishDialect : StandardDialect() {
     }
 
     private companion object {
+        val UNNAMED_FILM = Regex("(?:gran |sesion de )?cine|pelicula|cine de (?:tarde|noche)")
         val TITLE = Regex("""^(.*?)(?: T(\d{1,6})(/\d+)?)?(?: E(\d{1,5}))?(?: · (.*))?$""", RegexOption.DOT_MATCHES_ALL)
         val DATE = Regex("""\d{1,2}/\d{1,2}/\d{4}""")
         val RERUN = Regex("""\s*\((?:r|redifusi[oó]n|reemissi[oó]|reemisi[oó]n?)\)""", RegexOption.IGNORE_CASE)

@@ -9,7 +9,15 @@ import java.time.ZoneId
 object TvClock {
     val ZONE: ZoneId = ZoneId.of("Europe/Paris")
 
-    fun now(): Int = (System.currentTimeMillis() / 60_000L).toInt()
+    /** Source de l'heure, remplacée dans les tests. */
+    @Volatile
+    var source: () -> Long = System::currentTimeMillis
+
+    fun millis(): Long = source()
+
+    fun now(): Int = (millis() / 60_000L).toInt()
+
+    fun today(zone: ZoneId = ZONE): LocalDate = day(now(), zone)
 
     fun minute(day: LocalDate, time: LocalTime, zone: ZoneId = ZONE): Int = (day.atTime(time).atZone(zone).toEpochSecond() / 60).toInt()
 

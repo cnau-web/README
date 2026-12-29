@@ -62,8 +62,8 @@ class Channel(
         return out
     }
 
-    internal fun startOf(position: Int): Int = guide.starts[first + position]
-    internal fun stopOf(position: Int): Int = guide.stops[first + position]
+    fun startOf(position: Int): Int = guide.starts[first + position]
+    fun stopOf(position: Int): Int = guide.stops[first + position]
 
     override fun toString(): String = key
 }
